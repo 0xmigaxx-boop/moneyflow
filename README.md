@@ -1,0 +1,33 @@
+# 资金流周报 · Money Flow Weekly
+
+每周一页：美元流动性、比特币资金、黄金，加一个可被证伪的判断和上期复盘。
+
+## 每周流程（约 2 小时）
+1. 周一早上双击 `更新.sh`（或终端 `./更新.sh`）：自动抓数据、生成 `site/index.html` 并打开。
+2. 手工补两份 CSV（各 2 分钟）：
+   - `data/manual/etf_flows.csv`：打开 https://farside.co.uk/btc/ ，抄上周 5 个交易日的 Total 列（百万美元）。
+   - `data/manual/gold_etf.csv`：打开世界黄金协会 ETF 页面，抄最新一周全球持仓（吨）。
+3. 写 `周报/当期.md` 的「判断」「条件」「复盘」，再跑一次 `更新.sh`。
+4. 把上一期的 `当期.md` 复制一份存到 `周报/归档/YYYY-MM-DD.md`，这是判断记录库。
+5. 发布：`site/index.html` 整个文件夹可以直接放到 GitHub Pages / Cloudflare Pages / Vercel。
+
+## 数据来源与授权
+| 数据 | 来源 | 方式 | 授权 |
+|---|---|---|---|
+| 财政部账户 TGA | 美国财政部 Fiscal Data API | 自动 | 美国政府公共领域 |
+| 隔夜逆回购 RRP | 纽约联储 Markets API | 自动 | 公开 API |
+| 美联储总资产 | 美联储 H.4.1 当期页 | 自动，每周累积到 `data/fed_assets.csv` | 公共领域 |
+| 稳定币供应 | DefiLlama 开放 API | 自动 | 开放数据 |
+| 比特币 ETF 净流入 | Farside Investors | 手工录入 | Farside 用 Cloudflare 禁抓取，手工抄公开数字并注明出处 |
+| 黄金 ETF 持仓 | 世界黄金协会 | 手工录入 | WGC 条款限制商业抓取和再发布，只手工记录并注明出处；开始收费前要写邮件申请授权或换 SPDR/iShares 发行商数据 |
+
+FRED 从国内网络连不上。脚本会自动尝试，连得上就补全美联储总资产历史，连不上就只累积每周当期值。
+
+## 文件
+- `scripts/fetch.mjs` 抓数据 → `data/series.json`
+- `scripts/build.mjs` 生成页面 → `site/index.html`（纯静态、内联 SVG、无外部依赖、自带深色模式）
+- `周报/当期.md` 本期判断（你唯一每周要写的东西）
+- `data/manual/` 手工 CSV
+
+## 已验证
+2026-12-20 首次运行：12-16 当周净流动性 58,154.09 亿美元，与 Codex 用 FRED 独立计算的结果一致。
