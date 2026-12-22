@@ -9,14 +9,17 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency: { group: pages, cancel-in-progress: true }
+concurrency:
+  group: pages
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
       - run: node scripts/fetch.mjs
       - run: node scripts/build.mjs
       - name: commit accumulated data (fed_assets.csv, series.json)
@@ -25,11 +28,14 @@ jobs:
           git add data/fed_assets.csv data/series.json || true
           git diff --cached --quiet || git commit -m "data: auto update $(date -u +%F_%H:%M)" && git push || true
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with:
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: ${{ steps.deployment.outputs.page_url }} }
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
