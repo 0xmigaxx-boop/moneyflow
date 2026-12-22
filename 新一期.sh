@@ -1,0 +1,32 @@
+#!/bin/zsh
+# 每周开新一期：把当期归档到 周报/归档/日期.md，生成新的 当期.md 模板（期号+1，日期=今天，上期条件带入复盘）
+cd "$(dirname "$0")"
+cur=周报/当期.md
+old_date=$(grep -m1 -oE '^# [0-9]{4}-[0-9]{2}-[0-9]{2}' $cur | cut -c3-)
+old_no=$(grep -m1 -oE 'Issue [0-9]+' $cur | grep -oE '[0-9]+')
+[ -z "$old_date" ] && { echo "当期.md 标题需为 '# YYYY-MM-DD · Issue NNN'"; exit 1; }
+cp $cur 周报/归档/$old_date.md
+new_no=$(printf '%03d' $((10#$old_no + 1)))
+today=$(date +%F)
+old_cond=$(awk '/^## 条件/{f=1;next} /^## /{f=0} f' $cur | sed '/^$/d')
+old_judge=$(awk '/^## 判断/{f=1;next} /^## /{f=0} f' $cur | sed '/^$/d')
+cat > $cur <<MD
+# $today · Issue $new_no
+
+## 判断
+（两到四句：这周资金面发生了什么、你怎么解读、哪一点最重要。）
+
+## 条件
+- （观察条件） | （对判断的影响）
+- （观察条件） | （对判断的影响）
+
+## 复盘
+上期（$old_date）判断：$old_judge
+上期条件：
+$old_cond
+（逐条写：触发了没有？判断对了还是错了？错在哪？）
+
+## 备注
+- 
+MD
+echo "已归档 周报/归档/$old_date.md，新建 Issue $new_no（$today）。编辑 $cur 后：git add -A && git commit -m \"Issue $new_no\" && git push"

@@ -1,15 +1,15 @@
-// data/series.json + 周报/当期.md → site/index.html （纯静态，内联 SVG，无外部依赖）
+// data/series.json + 周报/当期.md → site/index.html; 周报/归档/*.md → site/issues/*.html （纯静态，内联 SVG，无外部依赖）
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const D = JSON.parse(fs.readFileSync(path.join(ROOT,'data/series.json'),'utf8'));
-const md = fs.readFileSync(path.join(ROOT,'周报/当期.md'),'utf8');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function render(md, S, asOf, archiveHtml){
 const title = (md.match(/^# (.+)$/m)||[,'资金流周报'])[1];
 const sec = name => { const m = md.match(new RegExp(`## ${name}\\n([\\s\\S]*?)(?=\\n## |$)`)); return m? m[1].trim() : ''; };
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt = (v,d=0) => v==null||isNaN(v) ? '—' : v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const signed = (v,d=0) => v==null||isNaN(v) ? '—' : (v>0?'+':'')+fmt(v,d);
-const S = D.series; const last = a => a[a.length-1];
-const since = (arr, days) => { const cut = new Date(Date.now()-days*864e5).toISOString().slice(0,10); return arr.filter(r=>r.date>=cut); };
+const last = a => a[a.length-1];
+const since = (arr, days) => { const cut = new Date(new Date(asOf).getTime()-days*864e5).toISOString().slice(0,10); return arr.filter(r=>r.date>=cut); };
 
 // ---------- SVG line chart (single series, one axis, hover crosshair) ----------
 let cid=0;
@@ -115,6 +115,7 @@ ${S.gold_wgc?.data?.length? `<section class="card"><h3>全球黄金 ETF 持仓 <
 <section class="card"><h3>上期复盘 <span class="en">Review of last call</span></h3><p>${esc(sec('复盘'))}</p></section>
 ${sec('备注') ? `<section class="card"><h3>备注 <span class="en">Notes</span></h3>${sec('备注').split('\n').filter(Boolean).map(l=>`<p class="note" style="margin:4px 0">${esc(l.replace(/^-\s*/,''))}</p>`).join('')}</section>`:''}
 
+${archiveHtml}
 <footer><b>数据来源 Sources</b><br>${Object.values(S).filter(s=>s.url).map(s=>`${s.name_zh} <span class="en">${s.name_en}</span> — <a href="${s.url}">${s.source}</a>`).join('<br>')}<br>
 净流动性 = 美联储总资产 − TGA − 隔夜逆回购（计算值）。本页为研究记录，不构成投资建议。</footer>
 </main>
@@ -126,5 +127,17 @@ const x=X(c.x[i]),y=Y(c.y[i]);hv.style.display='';xh.setAttribute('x1',x);xh.set
 tip.style.display='';tip.style.left=(x/c.W*100)+'%';tip.style.top=(y/c.H*r.height)+'px';tip.textContent=c.dates[i]+'  '+c.y[i].toLocaleString('en-US',{maximumFractionDigits:c.d})+' '+c.unit;});
 svg.addEventListener('mouseleave',()=>{hv.style.display='none';tip.style.display='none';});});
 </script></body></html>`;
-fs.writeFileSync(path.join(ROOT,'site/index.html'), html);
-console.log('[build] site/index.html', (html.length/1024).toFixed(0)+'KB');
+return html; }
+
+// ---------- 驱动: 当期 → index.html; 周报/归档/YYYY-MM-DD.md → issues/YYYY-MM-DD.html (数据按当期日期截断, 保留当时的样子) ----------
+const ALL = D.series;
+const cutSeries = (upto) => Object.fromEntries(Object.entries(ALL).map(([k,v])=>[k,{...v,data:v.data.filter(r=>r.date<=upto)}]));
+const issueDate = md => (md.match(/^# (\d{4}-\d{2}-\d{2})/m)||[])[1];
+const archDir=path.join(ROOT,'周报/归档'); const arch=fs.existsSync(archDir)? fs.readdirSync(archDir).filter(f=>/^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().reverse() : [];
+const cur = fs.readFileSync(path.join(ROOT,'周报/当期.md'),'utf8'); const curDate = issueDate(cur) || new Date().toISOString().slice(0,10);
+const archiveList = (rel) => arch.length ? `<section class="card"><h3>往期 <span class="en">Past issues</span></h3>${arch.map(f=>{const d=f.slice(0,10); const t=(fs.readFileSync(path.join(archDir,f),'utf8').match(/^# (.+)$/m)||[,d])[1]; return `<p style="margin:4px 0"><a href="${rel}issues/${d}.html">${esc(t)}</a></p>`;}).join('')}<p class="note"><a href="${rel}index.html">最新一期 Latest</a></p></section>` : '';
+fs.mkdirSync(path.join(ROOT,'site/issues'),{recursive:true});
+const html = render(cur, ALL, Date.now(), archiveList(''));
+fs.writeFileSync(path.join(ROOT,'site/index.html'), html); console.log('[build] site/index.html', (html.length/1024).toFixed(0)+'KB', '(当期', curDate+')');
+for(const f of arch){ const d=f.slice(0,10); const md=fs.readFileSync(path.join(archDir,f),'utf8'); const upto=new Date(new Date(d).getTime()+2*864e5).toISOString().slice(0,10);
+  const h=render(md, cutSeries(upto), new Date(d).getTime(), archiveList('../')); fs.writeFileSync(path.join(ROOT,'site/issues',d+'.html'), h); console.log('[build] site/issues/'+d+'.html'); }
