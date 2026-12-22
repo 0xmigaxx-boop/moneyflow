@@ -1,0 +1,40 @@
+{
+  "ticker": "CRCL", "name": "Circle Internet Group, Inc.", "name_zh": "Circle（USDC 发行方）", "exchange": "NYSE", "cik": "0001876042", "fye": "12-31", "sector": "稳定币 / 金融基础设施", "tags": ["稳定币", "Crypto", "2025 上市"],
+  "updated": "2026-12-22",
+  "ipo": { "price": 31, "first_trade": "2025-06-05", "note": "2025 年 6 月上市；IPO 锁定期已过" },
+  "shares": { "note": "多类股（A/B/C），XBRL companyfacts 不含分类股数，需读 10-Q 封面", "options_outstanding": 6888000, "options_waep": 15.54, "source": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000311/crcl-20260930.htm" },
+  "control": "B 类股由创始人持有，可 1:1 转 A 类；CEO Jeremy Allaire 直接持有 B 类 15,042,054 股，另通过年金信托持有 296,296 股",
+  "lockup": { "source": "IPO 锁定已于 2025 年到期；当前抛压来自 10b5-1 计划下的持续卖出与 Form 144 申报", "cohorts": [], "schedule": [] },
+  "insiders": [
+    { "date": "2026-12-07", "who": "Jeremy Allaire（董事长兼 CEO）本人", "type": "S 卖出（10b5-1，2026-08-07 订立）", "shares": 56200, "price": 45.8, "after": 494140, "src": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000327/xslF345X06/wk-form4_1796853660.xml", "note": "分四档成交 $44.76/$45.70/$46.61/$47.39 加权；持有数含 193,207 股待归属 RSU" },
+    { "date": "2026-12-07", "who": "Allaire 四个子女信托（合计）", "type": "S 卖出（同一计划）", "shares": 6064, "price": 45.8, "after": 223066, "src": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000327/xslF345X06/wk-form4_1796853660.xml", "note": "每个信托卖 1,516 股；CEO 声明放弃受益所有权" },
+    { "date": "2026-12-09", "who": "Nikhil Chandhok（首席产品与技术官）", "type": "S 卖出（10b5-1，2026-08-17 订立）", "shares": 22000, "price": 49.95, "after": 678578, "src": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000328/xslF345X06/wk-form4_1796940120.xml", "note": "持有数含 236,321 股待归属 RSU" },
+    { "date": "2026-12-08", "who": "Bradley Horowitz（董事）", "type": "J 基金实物分配取得", "shares": 328, "price": null, "after": 1410, "src": "https://www.sec.gov/Archives/edgar/data/1876042/000206052926000002/xslF345X06/wk-form4_1796940080.xml", "note": "Accel XI 向 LP 按比例分配" },
+    { "date": "2026-12-09", "who": "Bradley Horowitz（董事）", "type": "S 卖出（10b5-1，2026-09-08 订立）", "shares": 463, "price": 50.00, "after": 26228, "src": "https://www.sec.gov/Archives/edgar/data/1876042/000206052926000002/xslF345X06/wk-form4_1796940080.xml" }
+  ],
+  "form144_count_since_oct": 20,
+  "filings": [
+    { "date": "2026-12-22", "form": "8-K", "desc": "Items 3.02（未登记证券出售）、7.01、8.01", "url": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000331/crcl-20261222.htm" },
+    { "date": "2026-12-10", "form": "4 ×2", "desc": "Chandhok 卖出 22,000；Horowitz 卖出 463", "url": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0001876042" },
+    { "date": "2026-12-09", "form": "4 / 4A", "desc": "CEO Allaire 卖出 62,264（本人 + 四信托）", "url": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000327/xslF345X06/wk-form4_1796853660.xml" },
+    { "date": "2026-12-01~09", "form": "144 ×7", "desc": "拟出售申报（10b5-1 计划下）", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001876042&type=144&owner=include&count=40" },
+    { "date": "2026-11-04", "form": "10-Q", "desc": "2026 Q3 季报", "url": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000311/crcl-20260930.htm" },
+    { "date": "2026-11-04", "form": "8-K", "desc": "Q3 业绩公告（Item 2.02）", "url": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000309/crcl-20261104.htm" },
+    { "date": "2026-03-09", "form": "10-K", "desc": "2025 年报", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001876042&type=10-K&owner=include&count=10" }
+  ],
+  "events": [
+    { "date": "2027-02-25", "what": "2026 年报与 Q4 业绩（预计）", "status": "预计", "why": "按 2026-03-09 年报、11-04 季报的节奏推算；以公司公告为准" },
+    { "date": "2027-01-01", "what": "CEO 一批 RSU 归属计划到期（有持续任职条件）", "status": "已披露", "why": "归属后通常伴随代扣税 F 类交易与 10b5-1 卖出" },
+    { "date": "2027-03-16", "what": "董事 Kirk Koenigsbauer 一批 RSU 开始分年归属", "status": "已披露", "why": "" }
+  ],
+  "financials": {
+    "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001876042.json",
+    "revenue": [ { "period": "FY2023", "usd": 1450466000 }, { "period": "FY2024", "usd": 1676253000 }, { "period": "FY2025", "usd": 2746642000 }, { "period": "2026 Q1", "usd": 694133000 }, { "period": "2026 Q2", "usd": 701315000 }, { "period": "2026 Q3", "usd": 864888000 } ],
+    "net_income": [ { "period": "FY2024", "usd": 155667000 }, { "period": "FY2025", "usd": -69508000 }, { "period": "2026 Q1", "usd": 55253000 }, { "period": "2026 Q2", "usd": 48221000 }, { "period": "2026 Q3", "usd": 226024000 } ],
+    "cash": [ { "period": "2025-12-31", "usd": 1526046000 }, { "period": "2026-09-30", "usd": 1699951000 } ],
+    "equity_2026q3": 3862460000, "assets_2026q3": 77725939000, "debt_note": "无长期债务；可转债已于 2025 年 IPO 时转股（11.4 亿美元）",
+    "revenue_mix_2026q3": { "储备利息与股息收入": 657624000, "客户合同收入": 207264000 },
+    "note": "Q3 2026 储备收入同比下降（7.11→6.58 亿），客户合同收入跳升至 2.07 亿，是利率下行期收入结构变化的信号"
+  },
+  "competitors_watch": ["Brief Equity", "StockTitan /sec-filings/CRCL", "富途牛牛 CRCL"]
+}

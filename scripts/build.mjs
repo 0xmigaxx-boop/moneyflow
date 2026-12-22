@@ -128,6 +128,10 @@ ${AN.analogs.map(a=>`<tr><td>${a.date}</td><td class="num">${(1/(1+a.dist)*100).
 <p class="note">方法：每周把准备金、净流动性、稳定币、MVRV、实际利率、利率预期、美元、黄金 ETF、比特币与金价动量、恐惧贪婪共 11 个特征标准化，按欧氏距离找最近的周，剔除最近 8 周和相邻 6 周的重复。不是预测，是"上次长这样时后来发生了什么"。样本只有一个周期半，当参考，不当信号。</p></section>` : '';
 const chip=c=>({trad:'<span class="chip trad">传统</span>',modern:'<span class="chip modern">现代</span>',alt:'<span class="chip alt">另类</span>',web3:'<span class="chip web3">Web3</span>'})[c];
 const SITE=process.env.SITE_URL||'https://0xmigaxx-boop.github.io/moneyflow/';
+const STOCKS_CARD=(()=>{ const dir=path.join(ROOT,'股票'); if(!fs.existsSync(dir)) return ''; const ts=fs.readdirSync(dir).filter(f=>f.endsWith('.json')).map(f=>f.replace('.json','')).sort(); if(!ts.length) return '';
+  const rel=archiveHtml&&archiveHtml.includes('../')? '../' : ''; const items=ts.map(t=>{ const J=JSON.parse(fs.readFileSync(path.join(dir,t+'.json'),'utf8')); const ev=(J.events||[]).filter(e=>e.date>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.date<b.date?-1:1)[0];
+    return `<a href="${rel}stocks/${t.toLowerCase()}/index.html" style="display:block;padding:10px 12px;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--ink)"><b>${esc(J.name_zh)}</b> <span class="en">${t}</span>${ev?`<div class="note" style="margin:2px 0 0">${ev.date} ${esc(ev.what).slice(0,40)}</div>`:''}</a>`; }).join('');
+  return `<section class="card"><h3>个股档案 <span class="en">解禁、内部人交易、催化剂 · 一手来源</span></h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${items}</div></section>`; })();
 const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>资金流周报 ${esc(title)}</title><meta name="description" content="${esc(concl||'每周一页：美元流动性、比特币资金、黄金、预测市场与链上数据，加一个可被证伪的判断。')}">
 <style>
@@ -165,11 +169,11 @@ rect.pos{fill:var(--s1)}rect.neg{fill:var(--s2)}.xh{stroke:var(--axis);stroke-wi
 details summary{cursor:pointer}
 footer{margin-top:56px;font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border);padding-top:18px}footer a{color:var(--muted)}
 </style></head><body>
-<header class="top"><div class="in"><span class="brand">资金流周报<small>Money Flow Weekly</small></span><nav><a href="#liq">流动性</a><a href="#btc">比特币</a><a href="#gold">黄金</a><a href="#alt">预测市场</a><a href="#web3">链上</a><a href="#call">判断</a></nav></div></header>
+<header class="top"><div class="in"><span class="brand">资金流周报<small>Money Flow Weekly</small></span><nav><a href="stocks/index.html" style="font-weight:700;color:var(--ink)">个股档案</a><a href="#liq">流动性</a><a href="#btc">比特币</a><a href="#gold">黄金</a><a href="#alt">预测市场</a><a href="#web3">链上</a><a href="#call">判断</a></nav></div></header>
 <main>
 <div class="hero"><h1>${esc(title.split(' · ')[0])}<span class="issue">${esc(title.split(' · ').slice(1).join(' · '))}</span></h1>
 <p class="sub">每周一页 · 传统、现代、另类、Web3 四类数据 · 一个可被证伪的判断 · 生成 ${D.generated.slice(0,16).replace('T',' ')} UTC</p></div>
-${conclHtml}${lightsHtml}${calHtml}${analogHtml}
+${conclHtml}${lightsHtml}${calHtml}${analogHtml}${STOCKS_CARD}
 
 <h2 id="liq"><span class="no">01</span>美元流动性${chip('trad')}<span class="en">USD liquidity</span></h2>
 <section class="card">${liqTable}</section>

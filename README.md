@@ -12,6 +12,10 @@
    ```
    一分钟内网站更新，`site/card.png` 是可直接发小红书 / X 的分享卡（1080×1350）。立刻刷新数据：`gh workflow run update-and-deploy`；看运行记录：`gh run list --limit 3`。
 
+## 个股档案（stocks/）
+每只股票两份文件：`股票/<代码>.json` 是经核对的事实（IPO、股本、锁定协议、解禁时间表、内部人交易、文件、事件、财务，每条带来源），`股票/<代码>.md` 是研究与判断（一句话、三个争议、条件、来源清单、视频）。`scripts/stocks/fetch.mjs` 自动抓价格（Yahoo，备用 Nasdaq）和 Finnhub（有 `FINNHUB_API_KEY` 时：内部人交易、文件、财报日、新闻），`scripts/stocks/build.mjs` 生成 `site/stocks/<代码>/`。
+SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话里的美国通道读取后手工录入 JSON；自动增量靠 Finnhub。新增一只股票：复制 ANT.json / ANT.md 改内容即可。
+
 ## 页面结构
 页首：一句话结论 → 四盏灯（规则写死）→ 下周日历 → 历史相似周。然后五个数据板块按来源类型打标签：传统（美联储、财政部、美债、CFTC）、现代（ETF、Coin Metrics、美元指数）、另类（Polymarket、Kalshi、恐惧贪婪）、Web3（稳定币、DeFi）。最后是判断、条件、复盘、记分板、往期。
 

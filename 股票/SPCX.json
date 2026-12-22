@@ -1,0 +1,47 @@
+{
+  "ticker": "SPCX", "name": "Space Exploration Technologies Corp.", "name_zh": "SpaceX", "exchange": "Nasdaq / Nasdaq Texas", "cik": "0001181412", "fye": "12-31", "sector": "航天 / 卫星通信 / AI 算力", "tags": ["新上市", "Starlink", "AI 算力"],
+  "updated": "2026-12-22",
+  "ipo": { "price": 135, "pricing_date": "2026-06-11", "first_trade": "2026-06-12", "close_date": "2026-06-15", "shares_company": 638888888, "shares_selling": 0, "greenshoe": 83333333, "greenshoe_exercised": true, "gross_proceeds_usd": 86.25e9,
+    "sources": ["https://www.sec.gov/Archives/edgar/data/1181412/000162828026042466/spaceexplorationtechnologi.htm", "https://www.sec.gov/Archives/edgar/data/1181412/000162828026043288/spaceexplorationtechnologi.htm"] },
+  "shares": { "class_a": 8246541218, "class_b": 5334522491, "as_of": "2026-10-15（Q3 10-Q 封面）", "musk_class_a": 849494440, "musk_class_b": 3916980790, "source": "https://tokenomist.ai/stocks/spcx" },
+  "control": "B 类超级投票权股由马斯克持有 39.2 亿股，加 A 类 8.5 亿股，全部锁定至 2027-06-12，无早释放",
+  "lockup": {
+    "source": "承销协议附件 A 锁定协议范本（2026-06-15 8-K Ex.1.1）；三种版本：常规 180 天、创始人 366 天、延长版至 FY2027 Q2 财报后",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026043288/exhibit11-8xk.htm",
+    "cohorts": [
+      { "name": "常规持有人（180 天池，约 46.9 亿股）", "base": "第 180 天（2026-12-08）", "early": "Q2 业绩后 20%；若股价较发行价高 30% 以上再 10%（未触发）；第 70/90/105/120/135 天各 7%；Q3 业绩后 28%" },
+      { "name": "延长池（约 17.6 亿股）", "base": "FY2027 Q2 财报后第 2 个交易日", "early": "Q4 业绩后 20%；第 280 天 10%；Q1 业绩后 20%；第 340 天 10%；第 366 天 20%" },
+      { "name": "创始人（马斯克）", "base": "第 366 天（2027-06-12）", "early": "无" }
+    ],
+    "schedule": [
+      { "date": "2026-12-08", "label": "180 天池全部解锁（已完成）", "shares_max": 4.69e9, "status": "已发生", "est": false },
+      { "date": "2027-03-18", "label": "延长池第 280 天 10%", "shares_max": 176e6, "status": "未来", "est": false },
+      { "date": "2027-04-02", "label": "FY2026 Q4 业绩后 20%", "shares_max": 352e6, "status": "未来", "est": true },
+      { "date": "2027-05-17", "label": "第 340 天 10%", "shares_max": 176e6, "status": "未来", "est": false },
+      { "date": "2027-05-19", "label": "FY2027 Q1 业绩后 20%", "shares_max": 352e6, "status": "未来", "est": true },
+      { "date": "2027-06-12", "label": "第 366 天：延长池 20% + 马斯克全部 47.7 亿股", "shares_max": 5.12e9, "status": "未来", "est": false },
+      { "date": "2027-08-18", "label": "FY2027 Q2 业绩后：延长池收尾", "shares_max": 352e6, "status": "未来", "est": true }
+    ],
+    "schedule_note": "股数为 Tokenomist 依据 424B4 第 258–259 页估算；价格触发的 4.558 亿股早释放因股价未达 $175.50 已失效。",
+    "schedule_source": "https://tokenomist.ai/stocks/spcx"
+  },
+  "insiders": [
+    { "date": "2026-12-18", "who": "Elon Musk（CEO）", "type": "G 赠与", "shares": 10000000, "price": 0, "after": 832091670, "src": "https://www.sec.gov/Archives/edgar/data/1181412/000110465926139807/xslF345X06/tm2632362-1_4seq1.xml", "note": "可撤销信托持有 832,091,670 股 A 类" },
+    { "date": "2026-12-21", "who": "Gwynne Shotwell（总裁）", "type": "144 拟出售", "shares": 123970, "price": 154.0, "after": null, "src": "https://www.sec.gov/Archives/edgar/data/1181412/000195004726012541/xsl144X01/primary_doc.xml", "note": "申报市值 1,909 万美元 → 隐含 $154/股" }
+  ],
+  "filings": [
+    { "date": "2026-12-21", "form": "4 / 144", "desc": "马斯克赠与 1,000 万股；Shotwell 拟售 12.4 万股", "url": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0001181412" },
+    { "date": "2026-12-07", "form": "8-K", "desc": "特别委员会终止评估 SpaceX 与 Tesla 合并", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026077534/spcx-20261207.htm" },
+    { "date": "2026-10-26", "form": "8-K", "desc": "约 400 亿美元 GPU 主融资租赁承诺（Apollo 管理的出租方）", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000110465926118614/tm2628247d1_8k.htm" },
+    { "date": "2026-10-22", "form": "10-Q", "desc": "2026 Q3 季报", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412&type=10-Q&owner=include&count=10" },
+    { "date": "2026-08-14", "form": "8-K", "desc": "收购 Cursor（Anysphere）", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412&type=8-K&owner=include&count=40" },
+    { "date": "2026-06-12", "form": "424B4", "desc": "最终招股书（12 MB）", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm" }
+  ],
+  "events": [
+    { "date": "2027-02-10", "what": "FY2026 年报与 Q4 业绩（预计）", "status": "预计", "why": "触发延长池 20% 早释放；以公告为准" },
+    { "date": "2027-03-18", "what": "延长池第 280 天解锁 10%", "status": "确定", "why": "" },
+    { "date": "2027-06-12", "what": "第 366 天：马斯克 47.7 亿股与延长池 20% 解锁", "status": "确定", "why": "全年最大供给节点，关注是否有新锁定或 10b5-1 安排" }
+  ],
+  "financials": { "note": "10-Q 已出两份（8 月、10 月），数字待抓取 XBRL" },
+  "competitors_watch": ["Tokenomist /stocks/spcx"]
+}
