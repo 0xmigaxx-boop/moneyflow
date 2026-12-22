@@ -1,1 +1,1 @@
-{"ticker":"SPCX","generated":"2026-12-22T15:33:08.951Z","px":[],"finnhub":null,"notes":["价格抓取失败: HTTP 429","未设置 FINNHUB_API_KEY：内部人交易、文件、财报日、新闻为手工录入"]}
+{"ticker":"SPCX","generated":"2026-12-22T15:37:16.280Z","px":[],"finnhub":null,"notes":["价格抓取失败（保留上次数据 0 行）","未设置 FINNHUB_API_KEY：内部人交易、文件、财报日、新闻为手工录入"]}
