@@ -1,0 +1,10 @@
+name: probe
+on: { workflow_dispatch: {} }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="DipClub Research 0xmigaxx-boop@users.noreply.github.com"
+          for u in "https://data.sec.gov/submissions/CIK0001876042.json" "https://www.sec.gov/files/company_tickers.json" "https://data.sec.gov/api/xbrl/companyfacts/CIK0001876042.json" "https://efts.sec.gov/LatestSearch/index?q=%22lock-up%22&ciks=0001876042" "https://stooq.com/q/d/l/?s=crcl.us&i=d"; do
+            printf "%-80s " "$u"; curl -s -A "$UA" -o out.bin -w "%{http_code} %{size_download}\n" --max-time 30 "$u"; head -c 150 out.bin | tr '\n' ' '; echo; done
