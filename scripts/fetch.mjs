@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { makeSources } from './sources.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UA = {'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36'};
-const SINCE = '2024-01-01';
+const SINCE = '2017-01-01';   // 历史相似周需要跨越至少两轮周期
 const out = { generated: new Date().toISOString(), series: {}, notes: [] };
 const log = (...a)=>console.log('[fetch]',...a);
 async function getText(url, ms=45000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
@@ -18,12 +18,14 @@ const SRC = makeSources({ out, getText, SINCE, UA, log, ROOT, readCSV, writeCSV,
 
 // 1. TGA 财政部一般账户 (日度, 百万美元) — 美国财政部 Fiscal Data API, 公共领域
 async function tga(){
-  const url=`https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=account_type:eq:Treasury%20General%20Account%20(TGA)%20Closing%20Balance,record_date:gte:${SINCE}&sort=record_date&page[size]=10000&fields=record_date,open_today_bal`;
-  const j=JSON.parse(await getText(url));
+  // 账户名随年代变化: ≤2021-09 "Federal Reserve Account" (取 close_today_bal), 2021-10~2022-04-15 "Treasury General Account (TGA)" (close_today_bal), 之后 "...(TGA) Closing Balance" (open_today_bal 字段即为收盘余额)
+  const base='https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?sort=record_date&page[size]=10000&fields=record_date,account_type,open_today_bal,close_today_bal&filter=record_date:gte:'+SINCE+',account_type:eq:';
+  const rows=[];
+  for(const [name,field] of [['Federal Reserve Account','close_today_bal'],['Treasury General Account (TGA)','close_today_bal'],['Treasury General Account (TGA) Closing Balance','open_today_bal']]){
+    const j=JSON.parse(await getText(base+encodeURIComponent(name))); for(const r of j.data){ const v=+r[field]; if(isFinite(v)&&v>0) rows.push({date:r.record_date, value:+(v/100).toFixed(2)}); } }
   out.series.tga={ name_zh:'财政部一般账户 TGA', name_en:'Treasury General Account', unit:'亿美元', freq:'daily',
-    source:'U.S. Treasury Fiscal Data (DTS)', url:'https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/',
-    data:j.data.map(r=>({date:r.record_date, value:+(r.open_today_bal/100).toFixed(2)})) };
-  log('tga', out.series.tga.data.length, 'rows, last', out.series.tga.data.at(-1));
+    source:'U.S. Treasury Fiscal Data (DTS)', url:'https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/', data:dedupeSort(rows) };
+  log('tga', out.series.tga.data.length, 'rows, first', out.series.tga.data[0], 'last', out.series.tga.data.at(-1));
 }
 // 2. 隔夜逆回购 ON RRP (日度, 美元) — 纽约联储 Markets API
 async function rrp(){
@@ -104,7 +106,7 @@ async function gold(){
   if(wgc.length) out.series.gold_wgc={ name_zh:'全球黄金 ETF 持仓', name_en:'Global gold ETF holdings', unit:'吨', freq:'weekly(manual)',
     source:'World Gold Council (手工录入)', url:'https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows', data:wgc };
 }
-for (const fn of [tga,rrp,stable,fed,etf,gold,SRC.reserves,SRC.rates,SRC.srf,SRC.yields,SRC.dollar,SRC.cot,SRC.coinmetrics,SRC.cnGold]) { try{ await fn(); }catch(e){ out.notes.push(fn.name+' 失败: '+e.message); console.error(fn.name,e.message);} }
+for (const fn of [tga,rrp,stable,fed,etf,gold,SRC.reserves,SRC.rates,SRC.srf,SRC.yields,SRC.dollar,SRC.cot,SRC.coinmetrics,SRC.cnGold,SRC.pm,SRC.fng,SRC.defi]) { try{ await fn(); }catch(e){ out.notes.push(fn.name+' 失败: '+e.message); console.error(fn.name,e.message);} }
 // 净流动性 = 美联储总资产 − TGA − RRP，按周三对齐
 const byDate = s => Object.fromEntries((out.series[s]?.data||[]).map(r=>[r.date,r.value]));
 const T=byDate('tga'), R=byDate('rrp'); const nl=[];

@@ -25,7 +25,7 @@ export function makeSources(ctx){
   // 7. 银行准备金余额 (周三, 百万美元) — H.4.1 序列 RESH4R_N.WW, 每周四随整包更新; 累积 data/fed_reserves.csv
   async function reserves(){
     const f=path.join(ROOT,'data/fed_reserves.csv'); let rows=readCSV(f);
-    const stale = !rows.length || (Date.now()-new Date(rows.at(-1).date).getTime()) > 8*864e5;
+    const stale = !rows.length || (Date.now()-new Date(rows.at(-1).date).getTime()) > 8*864e5 || rows[0].date > new Date(new Date(SINCE).getTime()+14*864e5).toISOString().slice(0,10);
     if(stale){ try{ rows=rows.concat(frbSeries(await getH41(),'RESH4R_N.WW').map(r=>({date:r.date, value:musd(r.value)}))); log('reserves from H.4.1 zip'); }
       catch(e){ out.notes.push('准备金整包抓取失败: '+e.message); } }
     rows=dedupeSort(rows); if(rows.length) writeCSV(f,rows,'date,value_yi_usd');
@@ -55,7 +55,7 @@ export function makeSources(ctx){
     const j=JSON.parse(await getText(`https://markets.newyorkfed.org/api/rp/results/search.json?startDate=${SINCE}&operationTypes=Repo`));
     const by={}; for(const o of (j.repo?.operations||[])){ if(o.operationType!=='Repo') continue; by[o.operationDate]=(by[o.operationDate]||0)+(o.totalAmtAccepted||0); }
     const rows=dedupeSort(Object.entries(by).map(([date,v])=>({date, value:usd(v)})));
-    out.series.srf={ name_zh:'常备回购工具 SRF 用量', name_en:'Standing Repo Facility take-up', unit:'亿美元', freq:'daily',
+    out.series.srf={ name_zh:'美联储回购操作用量（2021-07 起为 SRF）', name_en:'Fed repo operations take-up (SRF since Jul 2021)', unit:'亿美元', freq:'daily',
       source:'Federal Reserve Bank of New York', url:'https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/repo-reverse-repo-agreements', data:rows };
     log('srf', rows.length, 'rows, last', rows.at(-1));
   }
@@ -147,5 +147,77 @@ export function makeSources(ctx){
     log('cn gold manual', rows.length, 'rows');
   }
 
-  return { reserves, rates, srf, yields, dollar, cot, coinmetrics, etfApi, cnGold, getH41, frbSeries, musd };
+
+  // 15. 预测市场 — Polymarket (Gamma API) + Kalshi (公开行情), 无需 key。每次运行存快照到 data/pm_snapshots.csv 以便看概率一周变化
+  async function pm(){
+    const f=path.join(ROOT,'data/pm_snapshots.csv'); const today=new Date().toISOString().slice(0,10);
+    let snaps=fs.existsSync(f)? fs.readFileSync(f,'utf8').trim().split(/\r?\n/).slice(1).filter(Boolean).map(l=>{const [date,key,prob]=l.split(','); return {date,key,prob:+prob};}) : [];
+    const items=[]; // {group, source, title, end, rows:[{label,prob,key}]}
+    const gj=async u=>JSON.parse(await getText(u,30000));
+    const price=m=>{ try{ const o=JSON.parse(m.outcomePrices||'[]'); return o.length? +o[0] : null; }catch{ return null; } };
+    const dedupeLvl=ms=>Object.values(ms.reduce((a,m)=>{ const k=m.dir+m.lvl; if(!a[k]||(m.vol||0)>(a[k].vol||0)) a[k]=m; return a; },{}));
+    const monthEvent=async(prefix, q)=>{ const j=await gj('https://gamma-api.polymarket.com/public-search?q='+encodeURIComponent(q)+'&limit_per_type=20&events_status=active');
+      const evs=(j.events||[]).filter(e=>e.slug&&e.slug.startsWith(prefix)&&e.endDate&&new Date(e.endDate)>Date.now()).sort((a,b)=>a.endDate<b.endDate?-1:1); return evs[0]||null; };
+    try{ // Fed 下次决议
+      const e=await monthEvent('fed-decision-in-','fed decision'); if(e){ const full=(await gj('https://gamma-api.polymarket.com/events?slug='+e.slug))[0]||e;
+        const order=[['decrease interest rates by 50','降 50bp 以上'],['decrease interest rates by 25','降 25bp'],['no change','不变'],['increase interest rates by 25','加 25bp'],['increase interest rates by 50','加 50bp 以上']];
+        const rows=order.map(([k,label])=>{ const m=(full.markets||[]).find(m=>(m.question||'').toLowerCase().includes(k)); return m? {label, prob:price(m), key:'poly_fed_'+label} : null; }).filter(Boolean);
+        items.push({group:'fed', source:'Polymarket', title:full.title, end:(full.endDate||'').slice(0,10), url:'https://polymarket.com/event/'+full.slug, rows}); } }catch(e){ out.notes.push('Polymarket Fed 失败: '+e.message); }
+    try{ // BTC 本月价位: 取 "what-price-will-bitcoin-hit-in-<month>" 里离现价最近的上下各 3 档
+      const e=await monthEvent('what-price-will-bitcoin-hit-in-','what price will bitcoin hit'); const px=out.series.btc_px?.data?.at(-1)?.value;
+      if(e){ const full=(await gj('https://gamma-api.polymarket.com/events?slug='+e.slug))[0]||e; const ms=[];
+        for(const m of full.markets||[]){ const q=m.question||''; const mm=q.match(/(reach|dip to) \$([\d,]+)/i); if(!mm) continue; const lvl=+mm[2].replace(/,/g,''); const pr=price(m); if(pr==null) continue; ms.push({dir:mm[1].toLowerCase()==='reach'?'up':'down', lvl, prob:pr, vol:+(m.volume||0)}); }
+        const live=dedupeLvl(ms).filter(m=>m.prob>0.02&&m.prob<0.98);
+        const ups=live.filter(m=>m.dir==='up'&&(!px||m.lvl>px)).sort((a,b)=>a.lvl-b.lvl).slice(0,3), dns=live.filter(m=>m.dir==='down'&&(!px||m.lvl<px)).sort((a,b)=>b.lvl-a.lvl).slice(0,3);
+        const rows=[...ups.reverse().map(m=>({label:`本月触及 $${m.lvl.toLocaleString()}`, prob:m.prob, key:'poly_btc_up_'+m.lvl})), ...dns.map(m=>({label:`本月跌到 $${m.lvl.toLocaleString()}`, prob:m.prob, key:'poly_btc_dn_'+m.lvl}))];
+        items.push({group:'btc', source:'Polymarket', title:full.title, end:(full.endDate||'').slice(0,10), url:'https://polymarket.com/event/'+full.slug, rows}); } }catch(e){ out.notes.push('Polymarket BTC 失败: '+e.message); }
+    try{ // 黄金
+      const e=await monthEvent('what-will-gold-gc-hit-by-end-of-','what will gold hit'); const gpx=out.series.gold_px?.data?.at(-1)?.value;
+      if(e){ const full=(await gj('https://gamma-api.polymarket.com/events?slug='+e.slug))[0]||e; const ms=[];
+        for(const m of full.markets||[]){ const q=m.question||''; const mm=q.match(/(hit \(HIGH\)|dip to \(LOW\)) \$([\d,]+)/i); if(!mm) continue; const lvl=+mm[2].replace(/,/g,''); const pr=price(m); if(pr==null) continue; ms.push({dir:/HIGH/.test(mm[1])?'up':'down', lvl, prob:pr, vol:+(m.volume||0)}); }
+        const live=dedupeLvl(ms).filter(m=>m.prob>0.02&&m.prob<0.98);
+        const ups=live.filter(m=>m.dir==='up'&&(!gpx||m.lvl>gpx)).sort((a,b)=>a.lvl-b.lvl).slice(0,2), dns=live.filter(m=>m.dir==='down'&&(!gpx||m.lvl<gpx)).sort((a,b)=>b.lvl-a.lvl).slice(0,2);
+        const rows=[...ups.reverse().map(m=>({label:`月底前触及 $${m.lvl.toLocaleString()}`, prob:m.prob, key:'poly_gold_up_'+m.lvl})), ...dns.map(m=>({label:`月底前跌到 $${m.lvl.toLocaleString()}`, prob:m.prob, key:'poly_gold_dn_'+m.lvl}))];
+        if(rows.length) items.push({group:'gold', source:'Polymarket', title:full.title, end:(full.endDate||'').slice(0,10), url:'https://polymarket.com/event/'+full.slug, rows}); } }catch(e){ out.notes.push('Polymarket Gold 失败: '+e.message); }
+    try{ // 衰退
+      const j=await gj('https://gamma-api.polymarket.com/public-search?q=us%20recession&limit_per_type=20&events_status=active'); const rows=[];
+      for(const e of (j.events||[]).filter(e=>/^us-recession-by-end-of-\d{4}/.test(e.slug||'')).sort((a,b)=>a.slug<b.slug?-1:1).slice(0,2)){ const m=(e.markets||[])[0]; const pr=m? price(m):null; if(pr!=null) rows.push({label:'美国衰退（到 '+(e.title.match(/\d{4}/)||[''])[0]+' 年底）', prob:pr, key:'poly_'+e.slug.slice(0,26)}); }
+      if(rows.length) items.push({group:'macro', source:'Polymarket', title:'US recession', end:'', url:'https://polymarket.com/markets/economy', rows}); }catch(e){ out.notes.push('Polymarket 衰退失败: '+e.message); }
+    try{ // Kalshi: 下次 Fed 决议 (与 Polymarket 对照) + 下一次衰退开始季度
+      const kj=async u=>{ const r=await fetch(u,{headers:{...UA,accept:'application/json'}}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); };
+      const j=await kj('https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXFEDDECISION&status=open&limit=10&with_nested_markets=true');
+      const ev=(j.events||[]).filter(e=>e.strike_date).sort((a,b)=>a.strike_date<b.strike_date?-1:1)[0];
+      if(ev){ const lab={C26:'降 50bp 以上',C25:'降 25bp',H0:'不变',H25:'加 25bp',H26:'加 50bp 以上'}; const rows=[];
+        for(const k of ['C26','C25','H0','H25','H26']){ const m=(ev.markets||[]).find(m=>m.ticker.endsWith('-'+k)); if(!m) continue; const bid=+m.yes_bid_dollars, ask=+m.yes_ask_dollars; const pr=(bid&&ask)? (bid+ask)/2 : +m.last_price_dollars; rows.push({label:lab[k], prob:+pr.toFixed(3), key:'kalshi_fed_'+lab[k]}); }
+        items.push({group:'fed', source:'Kalshi', title:ev.title, end:(ev.strike_date||'').slice(0,10), url:'https://kalshi.com/markets/kxfeddecision', rows}); }
+      const r=await kj('https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXNBERRECESSQ&status=open&limit=2&with_nested_markets=true'); const re=(r.events||[])[0];
+      if(re){ const nowQ=(d=>d.getUTCFullYear()*4+Math.floor(d.getUTCMonth()/3))(new Date()); const qOf=t=>{const m=(t||'').match(/Q([1-4])\s*(\d{4})/); return m? +m[2]*4+(+m[1]-1) : null;};
+        const rows=(re.markets||[]).filter(m=>{const q=qOf(m.yes_sub_title||m.subtitle); return q!=null && q>=nowQ;}).filter(m=>+m.yes_ask_dollars>0.03||+m.last_price_dollars>0.03).map(m=>{const bid=+m.yes_bid_dollars, ask=+m.yes_ask_dollars; return {label:m.yes_sub_title||m.subtitle, prob:+(((bid&&ask)?(bid+ask)/2:+m.last_price_dollars)).toFixed(3), key:'kalshi_rec_'+m.ticker.split('-').slice(1).join('')};}).filter(x=>x.prob>0.03).slice(0,6);
+        if(rows.length) items.push({group:'macro', source:'Kalshi', title:re.title, end:'', url:'https://kalshi.com/markets/kxnberrecessq', rows}); }
+    }catch(e){ out.notes.push('Kalshi 失败: '+e.message); }
+    // 快照: 今天的覆盖, 并给每行附上 7 天前的概率
+    snaps=snaps.filter(x=>x.date!==today); for(const it of items) for(const r of it.rows) if(r.prob!=null) snaps.push({date:today, key:r.key, prob:r.prob});
+    fs.writeFileSync(f,'date,key,prob\n'+snaps.map(x=>`${x.date},${x.key},${x.prob}`).join('\n')+'\n');
+    const ago=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+    for(const it of items) for(const r of it.rows){ const prev=snaps.filter(x=>x.key===r.key&&x.date<=ago).sort((a,b)=>a.date<b.date?1:-1)[0]; r.prev=prev? prev.prob : null; }
+    out.pm={ generated:today, items, source:'Polymarket Gamma API · Kalshi Trade API', url:'https://polymarket.com' };
+    log('pm', items.map(i=>i.source+':'+i.group+'('+i.rows.length+')').join(' '));
+  }
+  // 16. 加密恐惧贪婪指数 — alternative.me, 免费
+  async function fng(){
+    const j=JSON.parse(await getText('https://api.alternative.me/fng/?limit=0&format=json'));
+    const rows=dedupeSort(j.data.map(r=>({date:new Date(+r.timestamp*1000).toISOString().slice(0,10), value:+r.value})).filter(r=>r.date>=SINCE));
+    out.series.fng={ name_zh:'加密恐惧与贪婪指数', name_en:'Crypto Fear & Greed', unit:'', freq:'daily', source:'alternative.me', url:'https://alternative.me/crypto/fear-and-greed-index/', data:rows };
+    log('fng', rows.length, 'rows, last', rows.at(-1));
+  }
+  // 17. DeFi 总锁仓 + 稳定币结构 (USDT/USDC 份额) — DefiLlama
+  async function defi(){
+    const j=JSON.parse(await getText('https://api.llama.fi/v2/historicalChainTvl'));
+    const rows=dedupeSort(j.map(r=>({date:new Date(r.date*1000).toISOString().slice(0,10), value:+(r.tvl/1e8).toFixed(2)})).filter(r=>r.date>=SINCE && r.value>0));
+    out.series.tvl={ name_zh:'DeFi 总锁仓 TVL', name_en:'DeFi total value locked', unit:'亿美元', freq:'daily', source:'DefiLlama', url:'https://defillama.com/', data:rows };
+    try{ const s=JSON.parse(await getText('https://stablecoins.llama.fi/stablecoins?includePrices=false')); const usd=s.peggedAssets.filter(a=>a.pegType==='peggedUSD').map(a=>({sym:a.symbol, circ:a.circulating?.peggedUSD||0})).sort((a,b)=>b.circ-a.circ);
+      const tot=usd.reduce((x,a)=>x+a.circ,0); out.stable_mix={ total_yi:+(tot/1e8).toFixed(0), top:usd.slice(0,5).map(a=>({sym:a.sym, yi:+(a.circ/1e8).toFixed(0), share:+(a.circ/tot*100).toFixed(1)})) }; }catch(e){ out.notes.push('稳定币结构失败: '+e.message); }
+    log('defi tvl', rows.length, 'rows, last', rows.at(-1), '| mix', out.stable_mix?.top?.slice(0,2));
+  }
+  return { reserves, rates, srf, yields, dollar, cot, coinmetrics, etfApi, cnGold, pm, fng, defi, getH41, frbSeries, musd };
 }

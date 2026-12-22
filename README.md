@@ -3,14 +3,27 @@
 每周一页：美元流动性、比特币资金、黄金，加一个可被证伪的判断和上期复盘。
 
 ## 每周流程（约 1 小时写作，其余自动）
-网站 https://0xmigaxx-boop.github.io/moneyflow/ 由 GitHub Actions 每小时自动抓数据、重建、发布，本地不用开着。你每周只做三件事：
-1. 终端进入本目录，`./新一期.sh`：上一期自动归档到 `周报/归档/日期.md`（成为网站上的往期页面，数据保留当时的样子），并生成新的 `当期.md` 模板，上期的判断和条件已带进「复盘」。
-2. 手工补 ETF 流入：`data/manual/etf_flows.csv`，打开 https://farside.co.uk/btc/ 抄上周 5 个交易日的 Total 列（百万美元）。（可选）`data/manual/gold_etf.csv` 抄世界黄金协会全球持仓。
-3. 写 `当期.md` 的「判断」「条件」「复盘」，本地想预览就 `./更新.sh`，然后发布：
+网站 https://0xmigaxx-boop.github.io/moneyflow/ 由 GitHub Actions 每小时自动抓数据、重建、发布，本地不用开着。每周一 8:30（北京时间）另有一个任务生成 AI 草稿包到 `周报/草稿/`。你每周只做三件事：
+1. 终端进入本目录，`./新一期.sh`：上一期归档到 `周报/归档/日期.md`（变成网站上的往期页，数据保留当时的样子），生成新的 `当期.md` 模板（上期判断和条件已带进「复盘」），并生成今天的数据包 `周报/草稿/日期.md`。
+2. 看数据包。没配 Claude key 就整段贴给 Codex/ChatGPT 要草稿；配了 key 草稿已在文件末尾。再手工补 ETF 流入 `data/manual/etf_flows.csv`（没配 ETF API key 的话）。
+3. 写 `当期.md` 的「结论」「判断」「条件」「日历」「复盘」（复盘每条行尾标 【对】【错】【未触发】），本地预览 `./更新.sh`，然后发布：
    ```
    git add -A && git commit -m "Issue 002" && git push
    ```
-   一分钟内网站更新。想立刻刷新数据：`gh workflow run update-and-deploy`；看运行记录：`gh run list --limit 3`。
+   一分钟内网站更新，`site/card.png` 是可直接发小红书 / X 的分享卡（1080×1350）。立刻刷新数据：`gh workflow run update-and-deploy`；看运行记录：`gh run list --limit 3`。
+
+## 页面结构
+页首：一句话结论 → 四盏灯（规则写死）→ 下周日历 → 历史相似周。然后五个数据板块按来源类型打标签：传统（美联储、财政部、美债、CFTC）、现代（ETF、Coin Metrics、美元指数）、另类（Polymarket、Kalshi、恐惧贪婪）、Web3（稳定币、DeFi）。最后是判断、条件、复盘、记分板、往期。
+
+## 历史相似周怎么算
+每个周三把 11 个特征标准化（准备金/净流动性/稳定币四周变化、MVRV、实际利率四周变化、2y−EFFR、美元四周变化、GLD 四周变化、比特币与金价四周动量、恐惧贪婪），从 2018 年起按欧氏距离找最近的 5 周（剔除最近 8 周和相邻 6 周），列出之后 4/12 周比特币与金价涨跌。代码在 `scripts/analog.mjs`，只做参考，不做信号。
+
+## 三个可选的 key（都用 `gh secret set 名字` 设置，key 不进代码）
+| key | 作用 | 怎么拿 |
+|---|---|---|
+| `SOSOVALUE_API_KEY` 或 `COINGLASS_API_KEY` | 比特币 ETF 日流入自动化，替代手抄 Farside | sosovalue.com 开发者页 / coinglass.com/pricing 免费档 |
+| `ANTHROPIC_API_KEY` | 周一自动生成 AI 草稿段落（否则只生成数据包） | console.anthropic.com，每周一次约几美分 |
+本地预览可把同名变量写进 `.env`（已被 .gitignore 排除）。网站地址换成自己域名后，在仓库 Settings → Variables 加 `SITE_URL`，分享卡会用它。
 
 ## 数据来源与授权
 | 数据 | 来源 | 方式 | 授权 |
@@ -23,7 +36,9 @@
 | 美元指数 | 美联储 H.10 名义广义美元指数 | 自动 | 公共领域（替代需授权的 ICE DXY） |
 | CFTC 持仓（COMEX 黄金、CME 比特币） | cftc.gov 年度文件 + 最新周文件 | 自动，累积到 `data/cot.csv` | 公共领域 |
 | 比特币价格、MVRV | Coin Metrics Community API | 自动 | 免费，需署名（页脚已署） |
-| 稳定币供应 | DefiLlama 开放 API | 自动 | 开放数据 |
+| 稳定币供应、结构、DeFi TVL | DefiLlama 开放 API | 自动 | 开放数据 |
+| 预测市场 | Polymarket Gamma API、Kalshi Trade API（公开行情） | 自动，快照累积到 `data/pm_snapshots.csv` | 公开只读接口；展示概率并注明来源 |
+| 加密恐惧贪婪 | alternative.me | 自动 | 免费，注明来源 |
 | 比特币 ETF 日流入 | SoSoValue 或 CoinGlass API（需 key）；无 key 时 Farside 手工 | 自动 / 手工 `data/manual/etf_flows.csv` | 各自 API 条款；Farside 禁止抓取 |
 | 黄金 ETF 持仓 (GLD)、推算金价 | SPDR Gold Shares 官方历史数据 (api.spdrgoldshares.com) | 自动, 日度 | 文件免责声明写明"未经书面同意不得转载或再分发"；只展示每日吨数并注明出处。开始收费前要写邮件给 State Street / World Gold Trust Services 确认 |
 | 全球黄金 ETF 持仓 | 世界黄金协会 | 手工录入(可选) | WGC 条款限制商业抓取和再发布 |

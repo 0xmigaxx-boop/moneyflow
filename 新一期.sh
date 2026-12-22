@@ -34,4 +34,5 @@ $old_cond
 ## 备注
 - 
 MD
-echo "已归档 周报/归档/$old_date.md，新建 Issue $new_no（$today）。编辑 $cur 后：git add -A && git commit -m \"Issue $new_no\" && git push"
+node scripts/fetch.mjs >/dev/null 2>&1; node scripts/brief.mjs 2>&1 | tail -1
+echo "已归档 周报/归档/$old_date.md，新建 Issue $new_no（$today）。先读 周报/草稿/ 里今天的数据包（可直接贴给 AI 要草稿），编辑 $cur 后：git add -A && git commit -m \"Issue $new_no\" && git push"

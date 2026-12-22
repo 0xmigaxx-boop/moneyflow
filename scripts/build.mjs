@@ -1,9 +1,10 @@
 // data/series.json + 周报/当期.md → site/index.html; 周报/归档/*.md → site/issues/*.html （纯静态，内联 SVG，无外部依赖）
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { findAnalogs } from './analog.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const D = JSON.parse(fs.readFileSync(path.join(ROOT,'data/series.json'),'utf8'));
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function render(md, S, asOf, archiveHtml){
+function render(md, S, asOf, archiveHtml, ANALOG){
 const title = (md.match(/^# (.+)$/m)||[,'资金流周报'])[1];
 const sec = name => { const m = md.match(new RegExp(`## ${name}\\n([\\s\\S]*?)(?=\\n## |$)`)); return m? m[1].trim() : ''; };
 const fmt = (v,d=0) => v==null||isNaN(v) ? '—' : v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -106,80 +107,122 @@ const concl=sec('结论'); const conclHtml = concl? `<p class="lead">${esc(concl
 const calRows=sec('日历').split('\n').filter(l=>l.trim().startsWith('-')).map(l=>l.replace(/^-\s*/,'').split('|').map(x=>x.trim())).filter(r=>r[0]&&!/^（/.test(r[0]));
 const calHtml = calRows.length? `<section class="card"><h3>下周日历 <span class="en">Week ahead</span></h3><table><tbody>${calRows.map(([d,e,w])=>`<tr><td style="white-space:nowrap;width:120px">${esc(d)}</td><td style="text-align:left">${esc(e||'')}${w?` <span class="en">— ${esc(w)}</span>`:''}</td></tr>`).join('')}</tbody></table></section>` : '';
 const condRows = sec('条件').split('\n').filter(l=>l.trim().startsWith('-')).map(l=>l.replace(/^-\s*/,'').split('|').map(s=>s.trim()));
+
+// ---------- 预测市场 / 情绪 / Web3 / 相似周 ----------
+const pct1=v=>v==null?'—':Math.round(v*100)+'%'; const dpp=(a,b)=>(a==null||b==null)?'':` <span class="en ${a-b>0.005?'up':a-b<-0.005?'down':''}">${a-b>=0?'+':''}${Math.round((a-b)*100)}pp</span>`;
+const PM=D.pm?.items||[]; const pmBy=g=>PM.filter(i=>i.group===g);
+const pmFed=(()=>{ const po=pmBy('fed').find(i=>i.source==='Polymarket'), ka=pmBy('fed').find(i=>i.source==='Kalshi'); if(!po&&!ka) return ''; const labels=[...new Set([...(po?.rows||[]),...(ka?.rows||[])].map(r=>r.label))];
+  return `<section class="card"><h3>下次 FOMC 决议概率 <span class="en">${esc(po?.title||ka?.title||'')} · ${po?.end||ka?.end||''}</span></h3><table><thead><tr><th>结果</th><th>Polymarket</th><th>Kalshi</th></tr></thead><tbody>${labels.map(l=>{const a=po?.rows.find(r=>r.label===l), b=ka?.rows.find(r=>r.label===l); return `<tr><td>${esc(l)}</td><td class="num">${pct1(a?.prob)}${dpp(a?.prob,a?.prev)}</td><td class="num">${pct1(b?.prob)}${dpp(b?.prob,b?.prev)}</td></tr>`;}).join('')}</tbody></table><p class="note">两个市场独立定价，差距大说明有人在算错。百分点变化为七天前快照对比。</p></section>`; })();
+const pmSimple=(g,title,note)=>{ const its=pmBy(g); if(!its.length) return ''; return `<section class="card"><h3>${title} <span class="en">${esc(its[0].title)}${its[0].end?' · '+its[0].end:''}</span></h3><table><tbody>${its.flatMap(it=>it.rows.map(r=>`<tr><td>${esc(r.label)} <span class="en">${it.source}</span></td><td class="num">${pct1(r.prob)}${dpp(r.prob,r.prev)}</td></tr>`)).join('')}</tbody></table>${note?`<p class="note">${note}</p>`:''}</section>`; };
+const pmHtml = PM.length? `<div class="grid2">${pmFed}${pmSimple('btc','比特币本月价位概率','以现价为中心上下各取三档。"触及"是月内任意时点碰到。')}${pmSimple('gold','黄金月底前价位概率','')}${pmSimple('macro','衰退概率','Kalshi 为"下一次衰退从哪个季度开始"，Polymarket 为"到年底前是否衰退"。')}</div>` : '<div class="empty">预测市场数据待抓取</div>';
+const fg=kv('fng'); const fgLine = fg? kpi('', fmt(fg.value,0), '/100', `${fg.value<=25?'极度恐惧':fg.value<=45?'恐惧':fg.value<=55?'中性':fg.value<=75?'贪婪':'极度贪婪'} · 一周 ${signed(chgN('fng',7),0)} · ${fg.date}`, 'Crypto Fear & Greed') : '';
+const tv=kv('tvl'); const tvLine = tv? kpi('', fmt(tv.value,0), '亿美元', `四周 ${signed(chgN('tvl',28),0)} · ${tv.date}`, 'DeFi TVL') : '';
+const mix=D.stable_mix; const mixHtml = mix? `<section class="card"><h3>稳定币结构 <span class="en">who issues the dollars on-chain</span></h3><table><thead><tr><th>发行方</th><th>规模（亿美元）</th><th>份额</th></tr></thead><tbody>${mix.top.map(t=>`<tr><td>${esc(t.sym)}</td><td class="num">${fmt(t.yi,0)}</td><td class="num">${t.share}%</td></tr>`).join('')}</tbody></table><p class="note">合计 ${fmt(mix.total_yi,0)} 亿美元。USDT 份额上升通常对应离岸与新兴市场需求，USDC 对应美国合规资金。</p></section>` : '';
+const AN=ANALOG; const fpct=v=>v==null?'—':`<span class="${v>0?'up':v<0?'down':''}">${signed(v,1)}%</span>`;
+const analogHtml = AN? `<section class="card analog"><h3>历史相似周 <span class="en">when did the money map look like this?</span></h3>
+<p class="kpi">最像本周（${AN.now}）的五周：${AN.analogs.map(a=>a.date.slice(0,7)).join('、')} <span class="en">closest of ${AN.sample} weeks since 2018</span></p>
+<table><thead><tr><th>相似周</th><th>相似度</th><th>比特币 +4 周</th><th>比特币 +12 周</th><th>黄金 +4 周</th><th>黄金 +12 周</th></tr></thead><tbody>
+${AN.analogs.map(a=>`<tr><td>${a.date}</td><td class="num">${(1/(1+a.dist)*100).toFixed(0)}</td><td class="num">${fpct(a.btc4)}</td><td class="num">${fpct(a.btc12)}</td><td class="num">${fpct(a.gold4)}</td><td class="num">${fpct(a.gold12)}</td></tr>`).join('')}
+<tr class="key"><td>中位数 / 上涨次数</td><td></td><td class="num">${fpct(AN.median.btc4)} · ${AN.hit.btc4}/5</td><td class="num">${fpct(AN.median.btc12)} · ${AN.hit.btc12}/5</td><td class="num">${fpct(AN.median.gold4)} · ${AN.hit.gold4}/5</td><td class="num">${fpct(AN.median.gold12)} · ${AN.hit.gold12}/5</td></tr></tbody></table>
+<details><summary class="note">本周的 11 个特征（括号内为相对 2018 年以来的标准分）</summary><p class="note">${AN.features.map(f=>`${f.name} ${f.value}（${f.z>0?'+':''}${f.z}）`).join(' · ')}</p></details>
+<p class="note">方法：每周把准备金、净流动性、稳定币、MVRV、实际利率、利率预期、美元、黄金 ETF、比特币与金价动量、恐惧贪婪共 11 个特征标准化，按欧氏距离找最近的周，剔除最近 8 周和相邻 6 周的重复。不是预测，是"上次长这样时后来发生了什么"。样本只有一个周期半，当参考，不当信号。</p></section>` : '';
+const chip=c=>({trad:'<span class="chip trad">传统</span>',modern:'<span class="chip modern">现代</span>',alt:'<span class="chip alt">另类</span>',web3:'<span class="chip web3">Web3</span>'})[c];
+const SITE=process.env.SITE_URL||'https://0xmigaxx-boop.github.io/moneyflow/';
 const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>资金流周报 ${esc(title)}</title>
+<title>资金流周报 ${esc(title)}</title><meta name="description" content="${esc(concl||'每周一页：美元流动性、比特币资金、黄金、预测市场与链上数据，加一个可被证伪的判断。')}">
 <style>
-:root{--bg:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--s2:#eb6834;--up:#006300;--down:#b42318;--border:#e1e0d9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0d0d;--surface:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--axis:#383835;--s1:#3987e5;--s2:#d95926;--up:#0ca30c;--down:#e66767;--border:#2c2c2a}}
-:root[data-theme=dark]{--bg:#0d0d0d;--surface:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--axis:#383835;--s1:#3987e5;--s2:#d95926;--up:#0ca30c;--down:#e66767;--border:#2c2c2a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
-main{max-width:960px;margin:0 auto;padding:32px 16px 64px}
-h1{font-size:28px;margin:0 0 4px}h1 .en{display:block;font-size:14px;color:var(--muted);font-weight:400}
-h2{font-size:20px;margin:40px 0 12px;padding-top:16px;border-top:1px solid var(--border)}h2 .en{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
-h3{font-size:15px;margin:20px 0 6px;color:var(--ink2)}
-.en{color:var(--muted);font-size:.85em}
-section.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:12px 0}
-table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);padding:6px 4px}td{padding:7px 4px;border-bottom:1px solid var(--grid)}
-td.num,th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}tr.key td{font-weight:600}.up{color:var(--up)}.down{color:var(--down)}
-.note{font-size:13px;color:var(--muted);margin:8px 0 0}.empty{color:var(--muted);font-size:14px;padding:24px;text-align:center;border:1px dashed var(--border);border-radius:8px}
-.kpi{font-size:15px;color:var(--ink2);margin:4px 0 8px}.kpi b{font-size:22px;color:var(--ink)}
-figure.chart{margin:8px 0 0;position:relative}.grid{stroke:var(--grid);stroke-width:1}.ax{fill:var(--muted);font-size:11px}.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}.dot{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+:root{--bg:#f6f5f1;--surface:#fffefb;--ink:#141412;--ink2:#4d4b45;--muted:#8a877e;--grid:#e4e2da;--axis:#c9c6ba;--s1:#2a78d6;--s2:#eb6834;--up:#1a7a2e;--down:#b42318;--border:#e4e2da;--accent:#141412;--chip-trad:#e9eef5;--chip-trad-ink:#2d4a6b;--chip-modern:#e6f0fb;--chip-modern-ink:#1b4f8f;--chip-alt:#fdeee6;--chip-alt-ink:#9a3b12;--chip-web3:#efe9fb;--chip-web3-ink:#4f2d8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0d;--surface:#19191780;--ink:#f3f2ee;--ink2:#c3c2b7;--muted:#8a877e;--grid:#2a2a27;--axis:#3a3a36;--s1:#3987e5;--s2:#d95926;--up:#3fbf5a;--down:#ef7b6f;--border:#2a2a27;--accent:#f3f2ee;--chip-trad:#1d2733;--chip-trad-ink:#9db7d6;--chip-modern:#152538;--chip-modern-ink:#8ab8f0;--chip-alt:#33211a;--chip-alt-ink:#f0a080;--chip-web3:#271f38;--chip-web3-ink:#c3a6f2}}
+:root[data-theme=dark]{--bg:#0e0e0d;--surface:#191917;--ink:#f3f2ee;--ink2:#c3c2b7;--muted:#8a877e;--grid:#2a2a27;--axis:#3a3a36;--s1:#3987e5;--s2:#d95926;--up:#3fbf5a;--down:#ef7b6f;--border:#2a2a27;--accent:#f3f2ee}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header.top .in{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.02em;font-size:17px}.brand small{font-weight:500;color:var(--muted);margin-left:8px;font-size:12px}
+nav a{color:var(--ink2);text-decoration:none;font-size:13px;margin-right:14px;white-space:nowrap}nav a:hover{color:var(--ink)}
+.hero{padding:40px 0 8px}.hero h1{font-size:34px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}.hero h1 .issue{font-weight:400;color:var(--ink2);font-size:22px;margin-left:10px}
+.hero .sub{color:var(--muted);font-size:13px;margin:0}
+h2{font-size:22px;margin:56px 0 14px;display:flex;align-items:baseline;gap:10px;letter-spacing:-.01em}h2 .no{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.12em}h2 .en{font-size:13px;color:var(--muted);font-weight:400}
+h3{font-size:14px;margin:0 0 8px;color:var(--ink);font-weight:700}h3 .en{font-weight:400}
+.en{color:var(--muted);font-size:.86em}
+section.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);padding:6px 4px;font-size:12.5px}td{padding:7px 4px;border-bottom:1px solid var(--grid)}tr:last-child td{border-bottom:0}
+td.num,th:nth-child(n+2){text-align:right}tr.key td{font-weight:700}.up{color:var(--up)}.down{color:var(--down)}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.55}.empty{color:var(--muted);font-size:13px;padding:22px;text-align:center;border:1px dashed var(--border);border-radius:10px}
+.kpi{font-size:14px;color:var(--ink2);margin:2px 0 6px}.kpi b{font-size:24px;color:var(--ink);letter-spacing:-.01em;margin-right:2px}
+figure.chart{margin:6px 0 0;position:relative}.grid{stroke:var(--grid);stroke-width:1}.ax{fill:var(--muted);font-size:11px}.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}.dot{fill:var(--s1);stroke:var(--surface);stroke-width:2}
 rect.pos{fill:var(--s1)}rect.neg{fill:var(--s2)}.xh{stroke:var(--axis);stroke-width:1}.hdot{fill:var(--s1);stroke:var(--surface);stroke-width:2}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%)}
-.judge{font-size:17px;line-height:1.75}.judge p{margin:0 0 10px}
-.lead{font-size:19px;line-height:1.6;margin:16px 0 8px;font-weight:600}
-.lights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}@media(min-width:720px){.lights{grid-template-columns:repeat(4,1fr)}}
-.light{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}.light b{display:block;font-size:16px;margin:2px 0 6px}.light .why{font-size:13px;color:var(--ink2);margin-top:6px}.light .rule{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
-.pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}.pill::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}.g{color:var(--up)}.r{color:var(--down)}.y{color:#9a6b00}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .y{color:#e0a82e}}
+.lead{font-size:21px;line-height:1.55;margin:18px 0 10px;font-weight:700;letter-spacing:-.01em;max-width:860px}
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}@media(min-width:720px){.lights{grid-template-columns:repeat(4,1fr)}}
+.light{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}.light b{display:block;font-size:15px;margin:2px 0 8px}.light .why{font-size:13px;color:var(--ink2);margin-top:8px}.light .rule{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:17px;letter-spacing:.02em}.pill::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent)}.g{color:var(--up)}.r{color:var(--down)}.y{color:#9a6b00}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .y{color:#e0a82e}}
 .grid2{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}.grid2 section.card{margin:0}
-.score{font-size:15px;color:var(--ink2)}.score b{font-size:20px;color:var(--ink)}
-footer{margin-top:48px;font-size:13px;color:var(--muted)}footer a{color:var(--muted)}
-</style></head><body><main>
-<h1>资金流周报 <span style="font-weight:400;color:var(--ink2);font-size:20px">${esc(title)}</span><span class="en">Money Flow Weekly · 每周一页 · 四条资金链 · 一个可被证伪的判断</span></h1>
-<p class="note">生成 ${D.generated.slice(0,16).replace('T',' ')} UTC · 数据全部来自一手来源，页脚有出处</p>
-${conclHtml}${lightsHtml}${calHtml}
+.score{font-size:15px;color:var(--ink2)}.score b{font-size:22px;color:var(--ink)}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}.chip.trad{background:var(--chip-trad);color:var(--chip-trad-ink)}.chip.modern{background:var(--chip-modern);color:var(--chip-modern-ink)}.chip.alt{background:var(--chip-alt);color:var(--chip-alt-ink)}.chip.web3{background:var(--chip-web3);color:var(--chip-web3-ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}.legend .chip{margin-left:0}
+.judge{font-size:17px;line-height:1.8}.judge p{margin:0 0 10px}
+details summary{cursor:pointer}
+footer{margin-top:56px;font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border);padding-top:18px}footer a{color:var(--muted)}
+</style></head><body>
+<header class="top"><div class="in"><span class="brand">资金流周报<small>Money Flow Weekly</small></span><nav><a href="#liq">流动性</a><a href="#btc">比特币</a><a href="#gold">黄金</a><a href="#alt">预测市场</a><a href="#web3">链上</a><a href="#call">判断</a></nav></div></header>
+<main>
+<div class="hero"><h1>${esc(title.split(' · ')[0])}<span class="issue">${esc(title.split(' · ').slice(1).join(' · '))}</span></h1>
+<p class="sub">每周一页 · 传统、现代、另类、Web3 四类数据 · 一个可被证伪的判断 · 生成 ${D.generated.slice(0,16).replace('T',' ')} UTC</p></div>
+${conclHtml}${lightsHtml}${calHtml}${analogHtml}
 
-<h2>01 美元流动性<span class="en">USD liquidity</span></h2>
+<h2 id="liq"><span class="no">01</span>美元流动性${chip('trad')}<span class="en">USD liquidity</span></h2>
 <section class="card">${liqTable}</section>
-<section class="card"><h3>财政部账户 TGA · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${lineChart(since(tg,365),{d:0})}</section>
-<section class="card"><h3>隔夜逆回购 RRP · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${lineChart(since(rp,365),{d:0})}</section>
-<section class="card"><h3>简化净流动性 · 周度 <span class="en">weekly, 亿美元</span></h3>${lineChart(nl.map(r=>({date:r.date,value:r.value})),{d:0})}</section>
 <div class="grid2">
-<section class="card"><h3>银行准备金余额 <span class="en">weekly, 亿美元</span></h3>${resLine}${lineChart(g('reserves'),{d:0,W:480})}<p class="note">银行体系里真正能动用的钱。准备金比"净流动性代理"更直接；2019 年 9 月回购危机前就是它先告急。</p></section>
+<section class="card"><h3>财政部账户 TGA · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${lineChart(since(tg,365),{d:0,W:480})}</section>
+<section class="card"><h3>隔夜逆回购 RRP · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${lineChart(since(rp,365),{d:0,W:480})}</section>
+</div>
+<section class="card"><h3>简化净流动性 · 周度 · 近 3 年 <span class="en">weekly, 亿美元</span></h3>${lineChart(since(nl,1100),{d:0})}</section>
+<div class="grid2">
+<section class="card"><h3>银行准备金余额 · 近 3 年 <span class="en">weekly, 亿美元</span></h3>${resLine}${lineChart(since(g('reserves'),1100),{d:0,W:480})}<p class="note">银行体系里真正能动用的钱。准备金比"净流动性代理"更直接；2019 年 9 月回购危机前就是它先告急。</p></section>
 <section class="card"><h3>回购压力 SOFR − IORB · 近 12 个月 <span class="en">daily, bp</span></h3>${spLine}${lineChart(since(g('repo_spread'),365),{d:0,W:480,unit:'bp'})}<p class="note">隔夜回购利率高过准备金利率，说明银行间抵押借钱比把钱放美联储还贵，是流动性偏紧的早期信号。</p></section>
 <section class="card"><h3>市场定价的利率路径 · 近 12 个月 <span class="en">2y − EFFR, bp</span></h3>${expLine}${lineChart(since(g('rate_exp'),365),{d:0,W:480,unit:'bp'})}<p class="note">用 2 年期美债替代需授权的 CME FedWatch：低于 0 越多，市场押注的降息越多。</p></section>
 <section class="card"><h3>10 年期实际利率 · 近 12 个月 <span class="en">TIPS, %</span></h3>${realLine}${lineChart(since(g('real10y'),365),{d:2,W:480,unit:'%'})}<p class="note">黄金的对手盘：实际利率越高，持有不生息的黄金机会成本越高。</p></section>
 <section class="card"><h3>美元指数（美联储广义） · 近 12 个月 <span class="en">daily</span></h3>${usdLine}${lineChart(since(g('usd'),365),{d:1,W:480})}<p class="note">美联储 H.10 贸易加权指数，公共领域；走势与 ICE 美元指数一致但权重更全。</p></section>
 </div>
 
-<h2>02 比特币资金<span class="en">Bitcoin flows</span></h2>
+<h2 id="btc"><span class="no">02</span>比特币资金${chip('modern')}<span class="en">Bitcoin flows</span></h2>
 <section class="card"><h3>美国现货 ETF 日净流入 <span class="en">daily, 亿美元</span></h3>${etfTable}${barChart(since(etf,70),{d:2})}</section>
-<section class="card"><h3>美元稳定币总供应 · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${stLine}${lineChart(since(st,365),{d:0})}</section>
 <div class="grid2">
 <section class="card"><h3>比特币价格 · 近 12 个月 <span class="en">daily, USD</span></h3>${btcLine}${lineChart(since(g('btc_px'),365),{d:0,W:480,unit:'美元'})}</section>
 <section class="card"><h3>MVRV 估值冷热 · 近 12 个月 <span class="en">market cap ÷ realized cap</span></h3>${mvLine}${lineChart(since(g('mvrv'),365),{d:2,W:480})}<p class="note">市值除以所有币最后一次移动时的总成本。低于 1 = 平均持币者亏损。</p></section>
-<section class="card"><h3>CME 比特币期货 非商业净头寸 <span class="en">weekly, contracts</span></h3>${cbLine}${lineChart(g('cot_btc'),{d:0,W:480,unit:'张'})}<p class="note">CFTC 持仓报告：对冲基金等投机盘的净多单。每张 5 BTC。</p></section>
+<section class="card"><h3>CME 比特币期货 非商业净头寸 · 近 3 年 <span class="en">weekly, contracts</span></h3>${cbLine}${lineChart(since(g('cot_btc'),1100),{d:0,W:480,unit:'张'})}<p class="note">CFTC 持仓报告：对冲基金等投机盘的净多单。每张 5 BTC。</p></section>
+<section class="card"><h3>加密恐惧与贪婪指数 · 近 12 个月 <span class="en">0 = 极度恐惧</span></h3>${fgLine}${lineChart(since(g('fng'),365),{d:0,W:480})}<p class="note">综合波动、成交、社交热度、主导率的情绪合成指标。极端值比中间值有用。</p></section>
 </div>
 
-<h2>03 黄金<span class="en">Gold</span></h2>
-<section class="card"><h3>SPDR GLD 黄金持仓 · 近 12 个月 <span class="en">daily, 吨</span></h3>${gLine}${lineChart(since(gd,365),{d:0})}<p class="note">GLD 是全球最大的黄金 ETF，持仓变化是最快能看到的黄金 ETF 资金信号；全球口径（世界黄金协会，月度）${S.gold_wgc?.data?.length? '见下' : '待手工录入'}。央行购金为月度数据且滞后约两个月，放在长期数据库，不每周更新。</p></section>
-${S.gold_wgc?.data?.length? `<section class="card"><h3>全球黄金 ETF 持仓 <span class="en">manual, 吨</span></h3>${lineChart(S.gold_wgc.data,{d:0})}</section>` : ''}
+<h2 id="gold"><span class="no">03</span>黄金${chip('trad')}<span class="en">Gold</span></h2>
 <div class="grid2">
+<section class="card"><h3>SPDR GLD 黄金持仓 · 近 12 个月 <span class="en">daily, 吨</span></h3>${gLine}${lineChart(since(gd,365),{d:0,W:480})}<p class="note">GLD 是全球最大的黄金 ETF，持仓变化是最快能看到的黄金 ETF 资金信号。</p></section>
 <section class="card"><h3>金价（由 GLD 净值推算） · 近 12 个月 <span class="en">USD/oz</span></h3>${gpLine}${lineChart(since(g('gold_px'),365),{d:0,W:480,unit:'美元'})}<p class="note">LBMA 金价需 ICE 授权，这里用 GLD 每股净值 ÷ 每股含金量反推，误差在千分之一以内。</p></section>
-<section class="card"><h3>COMEX 黄金期货 非商业净头寸 <span class="en">weekly, contracts</span></h3>${cgLine}${lineChart(g('cot_gold'),{d:0,W:480,unit:'张'})}<p class="note">投机盘净多单。每张 100 盎司。净多创新高时上涨拥挤，回落时往往是机构在减仓。</p></section>
-${S.cn_gold?.data?.length? `<section class="card"><h3>中国官方黄金储备 <span class="en">monthly, 吨</span></h3>${cnLine}${lineChart(g('cn_gold'),{d:0,W:480,unit:'吨'})}<p class="note">外管局月度公布，手工录入。</p></section>` : ''}
+<section class="card"><h3>COMEX 黄金期货 非商业净头寸 · 近 3 年 <span class="en">weekly, contracts</span></h3>${cgLine}${lineChart(since(g('cot_gold'),1100),{d:0,W:480,unit:'张'})}<p class="note">投机盘净多单。每张 100 盎司。净多创新高时上涨拥挤，回落时往往是机构在减仓。</p></section>
+${S.cn_gold?.data?.length? `<section class="card"><h3>中国官方黄金储备 <span class="en">monthly, 吨</span></h3>${cnLine}${lineChart(g('cn_gold'),{d:0,W:480,unit:'吨'})}<p class="note">外管局月度公布，手工录入。</p></section>` : `<section class="card"><h3>全球黄金 ETF 与央行购金 <span class="en">monthly</span></h3>${S.gold_wgc?.data?.length? lineChart(S.gold_wgc.data,{d:0,W:480}) : '<div class="empty">央行购金与全球 ETF 为月度数据，滞后约两个月，放在长期数据库，不每周更新。</div>'}</section>`}
 </div>
 
-<h2>04 本周判断<span class="en">This week's call</span></h2>
+<h2 id="alt"><span class="no">04</span>预测市场${chip('alt')}<span class="en">What the betting markets price</span></h2>
+${pmHtml}
+
+<h2 id="web3"><span class="no">05</span>链上美元${chip('web3')}<span class="en">On-chain dollars</span></h2>
+<section class="card"><h3>美元稳定币总供应 · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${stLine}${lineChart(since(st,365),{d:0})}<p class="note">链上美元的总量。扩张说明有新钱进场，收缩说明资金在离开加密体系。</p></section>
+<div class="grid2">
+${mixHtml}
+<section class="card"><h3>DeFi 总锁仓 TVL · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${tvLine}${lineChart(since(g('tvl'),365),{d:0,W:480})}<p class="note">锁在链上协议里的资产总值，含价格效应，看方向不看绝对值。</p></section>
+</div>
+
+<h2 id="call"><span class="no">06</span>本周判断<span class="en">This week's call</span></h2>
 <section class="card judge">${sec('判断').split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</section>
 <section class="card"><h3>什么情况下我会改判断 <span class="en">What would change my mind</span></h3>
 <table><thead><tr><th>观察条件 <span class="en">Condition</span></th><th style="text-align:left">对判断的影响 <span class="en">Effect</span></th></tr></thead><tbody>${condRows.map(([c,e])=>`<tr><td>${esc(c)}</td><td style="text-align:left">${esc(e||'')}</td></tr>`).join('')}</tbody></table></section>
 <section class="card"><h3>上期复盘 <span class="en">Review of last call</span></h3>${sec('复盘').split('\n').filter(l=>l.trim()).map(l=>`<p style="margin:4px 0">${esc(l.replace(/^-\s*/,''))}</p>`).join('')}</section>
 ${SCORE}
 ${sec('备注') ? `<section class="card"><h3>备注 <span class="en">Notes</span></h3>${sec('备注').split('\n').filter(Boolean).map(l=>`<p class="note" style="margin:4px 0">${esc(l.replace(/^-\s*/,''))}</p>`).join('')}</section>`:''}
-
 ${archiveHtml}
-<footer><b>数据来源 Sources</b><br>${Object.values(S).filter(s=>s.url).map(s=>`${s.name_zh} <span class="en">${s.name_en}</span> — <a href="${s.url}">${s.source}</a>`).join('<br>')}<br>
+<footer><div class="legend">${chip('trad')} 美联储、财政部、美债、CFTC &nbsp; ${chip('modern')} ETF、Coin Metrics、美元指数 &nbsp; ${chip('alt')} 预测市场、情绪 &nbsp; ${chip('web3')} 稳定币、DeFi、链上估值</div><br>
+<b>数据来源 Sources</b><br>${Object.values(S).filter(s=>s.url).map(s=>`${s.name_zh} <span class="en">${s.name_en}</span> — <a href="${s.url}">${s.source}</a>`).join('<br>')}<br>预测市场 — <a href="https://polymarket.com">Polymarket</a> · <a href="https://kalshi.com">Kalshi</a><br>
 净流动性 = 美联储总资产 − TGA − 隔夜逆回购（计算值）。本页为研究记录，不构成投资建议。</footer>
 </main>
 <script>
@@ -204,7 +247,7 @@ const archDir=path.join(ROOT,'周报/归档'); const arch=fs.existsSync(archDir)
 const cur = fs.readFileSync(path.join(ROOT,'周报/当期.md'),'utf8'); const curDate = issueDate(cur) || new Date().toISOString().slice(0,10);
 const archiveList = (rel) => arch.length ? `<section class="card"><h3>往期 <span class="en">Past issues</span></h3>${arch.map(f=>{const d=f.slice(0,10); const t=(fs.readFileSync(path.join(archDir,f),'utf8').match(/^# (.+)$/m)||[,d])[1]; return `<p style="margin:4px 0"><a href="${rel}issues/${d}.html">${esc(t)}</a></p>`;}).join('')}<p class="note"><a href="${rel}index.html">最新一期 Latest</a></p></section>` : '';
 fs.mkdirSync(path.join(ROOT,'site/issues'),{recursive:true});
-const html = render(cur, ALL, Date.now(), archiveList(''));
+const html = render(cur, ALL, Date.now(), archiveList(''), findAnalogs(ALL));
 fs.writeFileSync(path.join(ROOT,'site/index.html'), html); console.log('[build] site/index.html', (html.length/1024).toFixed(0)+'KB', '(当期', curDate+')');
 for(const f of arch){ const d=f.slice(0,10); const md=fs.readFileSync(path.join(archDir,f),'utf8'); const upto=new Date(new Date(d).getTime()+2*864e5).toISOString().slice(0,10);
-  const h=render(md, cutSeries(upto), new Date(d).getTime(), archiveList('../')); fs.writeFileSync(path.join(ROOT,'site/issues',d+'.html'), h); console.log('[build] site/issues/'+d+'.html'); }
+  const h=render(md, cutSeries(upto), new Date(d).getTime(), archiveList('../'), findAnalogs(cutSeries(upto))); fs.writeFileSync(path.join(ROOT,'site/issues',d+'.html'), h); console.log('[build] site/issues/'+d+'.html'); }
