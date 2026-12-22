@@ -1,4 +1,4 @@
-// 个股自动数据：价格（Yahoo 图表接口，非官方，仅作展示；收费前换授权源）+ Finnhub（有 key 时：内部人交易、文件列表、财报日、新闻）
+// 个股自动数据：Alpha Vantage（免费 key：日线价格、公司概览、内部人交易）+ Finnhub（可选 key：文件列表、财报日、新闻、指标）。无 key 时保留手工 JSON 与上次数据。
 // 输出 data/stocks/<T>.json  { px:[{date,close,volume}], finnhub:{insiders,filings,earnings,news}, generated }
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -12,18 +12,16 @@ const FH=process.env.FINNHUB_API_KEY;
 for(const t of tickers){
   const f=path.join(ROOT,'data/stocks',t+'.json'); const prev=fs.existsSync(f)? JSON.parse(fs.readFileSync(f,'utf8')) : {};
   const out={ ticker:t, generated:new Date().toISOString(), px:prev.px||[], finnhub:prev.finnhub||null, notes:[] };
-  let got=false;
-  for(const host of ['query1','query2']){ if(got) break; try{ const j=await getJSON(`https://${host}.finance.yahoo.com/v8/finance/chart/${t}?range=2y&interval=1d`);
-      const r=j.chart.result[0]; const q=r.indicators.quote[0]; const px=[];
-      r.timestamp.forEach((ts,i)=>{ if(q.close[i]!=null) px.push({date:new Date(ts*1000).toISOString().slice(0,10), close:+q.close[i].toFixed(2), volume:q.volume[i]||0}); });
-      if(px.length){ out.px=px; out.px_source='Yahoo Finance'; got=true; } out.meta={ currency:r.meta.currency, exchange:r.meta.fullExchangeName, last:r.meta.regularMarketPrice };
-      log(t,'px yahoo',px.length,'rows, last',px.at(-1));
-    }catch(e){ log(t,'yahoo',host,'failed',e.message); await new Promise(r=>setTimeout(r,4000)); } }
-  if(!got){ try{ const from=new Date(Date.now()-730*864e5).toISOString().slice(0,10); const j=await getJSON(`https://api.nasdaq.com/api/quote/${t}/historical?assetclass=stocks&fromdate=${from}&limit=9999`,{'Accept':'application/json, text/plain, */*','Origin':'https://www.nasdaq.com','Referer':'https://www.nasdaq.com/'});
-      const rows=(j.data?.tradesTable?.rows||[]).map(r=>{const [m,d,y]=r.date.split('/'); return {date:`${y}-${m}-${d}`, close:+r.close.replace(/[$,]/g,''), volume:+String(r.volume).replace(/,/g,'')||0};}).filter(r=>r.close>0).sort((a,b)=>a.date<b.date?-1:1);
-      if(rows.length){ out.px=rows; out.px_source='Nasdaq.com'; got=true; log(t,'px nasdaq',rows.length,'rows, last',rows.at(-1)); }
-    }catch(e){ log(t,'nasdaq failed',e.message); } }
-  if(!got){ out.notes.push('价格抓取失败（保留上次数据 '+(out.px.length)+' 行）'); }
+  // 价格与基本面：Alpha Vantage（免费 key，每日 25 次），每 20 小时抓一次；无 key 时保留上次数据
+  const AV=process.env.ALPHAVANTAGE_API_KEY; const fresh = prev.av_at && (Date.now()-new Date(prev.av_at).getTime()) < 20*3600e3;
+  if(AV && !fresh){ const av=async fn=>{ const j=await getJSON(`https://www.alphavantage.co/query?function=${fn}&symbol=${t}&apikey=${AV}${fn==='TIME_SERIES_DAILY'?'&outputsize=full':''}`); if(j.Note||j.Information) throw new Error((j.Note||j.Information).slice(0,80)); return j; };
+    try{ const j=await av('TIME_SERIES_DAILY'); const ts=j['Time Series (Daily)']||{}; const cut=new Date(Date.now()-730*864e5).toISOString().slice(0,10);
+      const px=Object.entries(ts).filter(([d])=>d>=cut).map(([d,v])=>({date:d, close:+v['4. close'], volume:+v['5. volume']||0})).sort((a,b)=>a.date<b.date?-1:1);
+      if(px.length){ out.px=px; out.px_source='Alpha Vantage'; log(t,'px alphavantage',px.length,'rows, last',px.at(-1)); } }catch(e){ out.notes.push('Alpha Vantage 价格失败: '+e.message); log(t,'av px failed',e.message); }
+    try{ out.overview=await av('OVERVIEW'); }catch(e){ out.notes.push('Alpha Vantage 概览失败: '+e.message); }
+    try{ const j=await av('INSIDER_TRANSACTIONS'); out.av_insiders=(j.data||[]).slice(0,200); log(t,'av insiders',out.av_insiders.length); }catch(e){ out.notes.push('Alpha Vantage 内部人失败: '+e.message); }
+    out.av_at=new Date().toISOString();
+  } else { if(prev.overview) out.overview=prev.overview; if(prev.av_insiders) out.av_insiders=prev.av_insiders; if(prev.av_at) out.av_at=prev.av_at; if(!AV) out.notes.push('未设置 ALPHAVANTAGE_API_KEY：价格与自动内部人数据待配置'); }
   if(FH){ const fh={}; const base='https://finnhub.io/api/v1'; const h={'X-Finnhub-Token':FH};
     const from=new Date(Date.now()-400*864e5).toISOString().slice(0,10), to=new Date().toISOString().slice(0,10);
     for(const [k,u] of [['insiders',`${base}/stock/insider-transactions?symbol=${t}&from=${from}&to=${to}`],['filings',`${base}/stock/filings?symbol=${t}&from=${from}&to=${to}`],['earnings',`${base}/calendar/earnings?symbol=${t}&from=${to}&to=${new Date(Date.now()+200*864e5).toISOString().slice(0,10)}`],['news',`${base}/company-news?symbol=${t}&from=${new Date(Date.now()-30*864e5).toISOString().slice(0,10)}&to=${to}`],['profile',`${base}/stock/profile2?symbol=${t}`],['metrics',`${base}/stock/metric?symbol=${t}&metric=all`]]){

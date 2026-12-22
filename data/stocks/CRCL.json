@@ -1,1 +1,1 @@
-{"ticker":"CRCL","generated":"2026-12-22T15:36:37.966Z","px":[],"finnhub":null,"notes":["价格抓取失败（保留上次数据 0 行）","未设置 FINNHUB_API_KEY：内部人交易、文件、财报日、新闻为手工录入"]}
+{"ticker":"CRCL","generated":"2026-12-22T15:40:05.858Z","px":[],"finnhub":null,"notes":["未设置 ALPHAVANTAGE_API_KEY：价格与自动内部人数据待配置","未设置 FINNHUB_API_KEY：内部人交易、文件、财报日、新闻为手工录入"]}

@@ -37,7 +37,7 @@ footer{margin-top:56px;font-size:12.5px;color:var(--muted);line-height:1.7;borde
 </style>`;
 
 function priceChart(px, markers){
-  if(!px||px.length<10) return '<div class="note">价格数据待抓取。</div>';
+  if(!px||px.length<10) return '<div class="note">价格数据待配置：在仓库 Secrets 里加 ALPHAVANTAGE_API_KEY 后自动出图。</div>';
   const W=960,H=300,m={t:16,r:60,b:28,l:8}; const iw=W-m.l-m.r, ih=H-m.t-m.b-40;
   const xs=px.map(r=>new Date(r.date).getTime()), ys=px.map(r=>r.close); const x0=xs[0], x1=xs.at(-1); let y0=Math.min(...ys), y1=Math.max(...ys); const pad=(y1-y0)*0.08; y0-=pad; y1+=pad;
   const X=t=>m.l+(t-x0)/(x1-x0)*iw, Y=v=>m.t+(1-(v-y0)/(y1-y0))*ih; const vmax=Math.max(...px.map(r=>r.volume||0))||1; const VY=v=>H-m.b-(v/vmax)*36;
@@ -74,7 +74,7 @@ function render(t){
   ];
   const markers=[ ...(J.insiders||[]).filter(i=>/^S|^144/.test(i.type)).map(i=>({date:i.date, cls:'sell', label:`${i.who} ${i.type} ${fmt(i.shares)} 股`})), ...(J.insiders||[]).filter(i=>/^P/.test(i.type)).map(i=>({date:i.date, cls:'buy', label:`${i.who} 买入 ${fmt(i.shares)} 股`})), ...(J.lockup?.schedule||[]).map(s=>({date:s.date, cls:'lock', label:s.label})), ...(J.ipo?.first_trade? [{date:J.ipo.first_trade, cls:'ipo', label:'IPO 首日'}] : []) ];
   const events=[...(J.events||[])].sort((a,b)=>a.date<b.date?-1:1);
-  const fhIns=A.finnhub?.insiders?.data||[];
+  const fhIns=A.finnhub?.insiders?.data||[]; const avIns=(A.av_insiders||[]).filter(i=>!(J.insiders||[]).some(m=>m.date===i.transaction_date&&Math.round(+i.shares)===m.shares));
   const lockRows=(J.lockup?.schedule||[]).map(s=>`<tr><td>${s.date}</td><td>${esc(s.label)}</td><td class="num">${s.shares_max? big(s.shares_max):'—'}</td><td class="num">${(s.shares_max&&totalSh)? fmt(s.shares_max/totalSh*100,1)+'%':'—'}</td><td><span class="badge ${s.status==='已发生'?'done':s.est?'est':''}">${s.est?'预计':s.status}</span></td></tr>`).join('');
   const cohortRows=(J.lockup?.cohorts||[]).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.base)}</td><td>${esc(c.early)}</td></tr>`).join('');
   const insRows=(J.insiders||[]).slice().sort((a,b)=>a.date<b.date?1:-1).map(i=>`<tr><td>${i.date}</td><td>${esc(i.who)}</td><td class="${/^S|144/.test(i.type)?'down':/^P/.test(i.type)?'up':''}">${esc(i.type)}</td><td class="num">${fmt(i.shares)}</td><td class="num">${i.price!=null?'$'+fmt(i.price,2):'—'}</td><td class="num">${i.after!=null?fmt(i.after):'—'}</td><td><a href="${i.src}">原文</a>${i.note?`<div class="note" style="margin:2px 0 0">${esc(i.note)}</div>`:''}</td></tr>`).join('');
@@ -89,7 +89,7 @@ function render(t){
 <div class="hero"><h1>${esc(J.name_zh)}<span class="t">${t} · ${esc(J.exchange)}</span></h1><p class="sub">${(J.tags||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')} ${esc(J.sector)} · CIK ${J.cik} · 事实更新 ${J.updated} · 价格更新 ${last?.date||'—'}</p></div>
 ${one && !/^（/.test(one)? `<p class="lead">${esc(one)}</p>` : `<p class="lead" style="color:var(--muted)">${esc(one.replace(/^（|）$/g,''))}</p>`}
 <div class="kpis">${kpis.map(([k,v,s])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
-<section class="card"><h3>股价与事件 · 近两年 <span class="note" style="display:inline">daily close · 标记可悬停</span></h3>${priceChart(px,markers)}<p class="note">价格来自 Yahoo Finance 图表接口（非官方，仅作展示，可能有延迟）；事件标记来自下方 SEC 文件。</p></section>
+<section class="card"><h3>股价与事件 · 近两年 <span class="note" style="display:inline">daily close · 标记可悬停</span></h3>${priceChart(px,markers)}<p class="note">价格来自 ${esc(A.px_source||'（待配置 Alpha Vantage key）')}，日线收盘，仅作展示；事件标记来自下方 SEC 文件。</p></section>
 
 <h2 id="supply"><span class="no">01</span>股份供应与解禁<span class="en">Share supply &amp; lock-ups</span></h2>
 <div class="grid2">
@@ -108,7 +108,7 @@ ${J.shares?.notes_convertible_class_n?`<tr><td>可转债可转 N 类</td><td cla
 ${lockRows? `<section class="card"><h3>解禁时间表 <span class="note" style="display:inline">上限口径（"最多可转让"），不等于实际卖出</span></h3><table><thead><tr><th>日期</th><th>节点</th><th class="num">最多股数</th><th class="num">占总股本</th><th>状态</th></tr></thead><tbody>${lockRows}</tbody></table><p class="note">${esc(J.lockup.schedule_note||'')} <a href="${J.lockup.schedule_source||'#'}">来源</a></p></section>` : ''}
 
 <h2 id="insiders"><span class="no">02</span>内部人：实际交易<span class="en">Form 4 / Form 144</span></h2>
-<section class="card"><table><thead><tr><th>交易日</th><th>人</th><th>类型</th><th class="num">股数</th><th class="num">价格</th><th class="num">交易后持有</th><th>来源</th></tr></thead><tbody>${insRows}${fhRows}</tbody></table>
+<section class="card"><table><thead><tr><th>交易日</th><th>人</th><th>类型</th><th class="num">股数</th><th class="num">价格</th><th class="num">交易后持有</th><th>来源</th></tr></thead><tbody>${insRows}${avIns.slice(0,40).map(i=>`<tr><td>${i.transaction_date}</td><td>${esc(i.executive)}<div class="note" style="margin:0">${esc(i.executive_title||'')}</div></td><td class="${i.acquisition_or_disposal==='D'?'down':'up'}">${i.acquisition_or_disposal==='D'?'处置':'取得'}</td><td class="num">${fmt(+i.shares)}</td><td class="num">${+i.share_price?'$'+fmt(+i.share_price,2):'—'}</td><td class="num">—</td><td>Alpha Vantage</td></tr>`).join('')}${fhRows}</tbody></table>
 <p class="note">类型代码：S 公开卖出 · P 公开买入 · M 行权 · F 代扣税（不是卖给市场）· A 授予 · G 赠与 · J 其他 · 144 为拟出售申报（不是已卖出）。这几类不能相加当"抛压"。${J.form144_count_since_oct?` 10 月以来 Form 144 申报 ${J.form144_count_since_oct} 份。`:''}</p></section>
 
 <h2 id="events"><span class="no">03</span>接下来会发生什么<span class="en">Catalyst calendar</span></h2>

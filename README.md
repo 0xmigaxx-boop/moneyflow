@@ -13,7 +13,7 @@
    一分钟内网站更新，`site/card.png` 是可直接发小红书 / X 的分享卡（1080×1350）。立刻刷新数据：`gh workflow run update-and-deploy`；看运行记录：`gh run list --limit 3`。
 
 ## 个股档案（stocks/）
-每只股票两份文件：`股票/<代码>.json` 是经核对的事实（IPO、股本、锁定协议、解禁时间表、内部人交易、文件、事件、财务，每条带来源），`股票/<代码>.md` 是研究与判断（一句话、三个争议、条件、来源清单、视频）。`scripts/stocks/fetch.mjs` 自动抓价格（Yahoo，备用 Nasdaq）和 Finnhub（有 `FINNHUB_API_KEY` 时：内部人交易、文件、财报日、新闻），`scripts/stocks/build.mjs` 生成 `site/stocks/<代码>/`。
+每只股票两份文件：`股票/<代码>.json` 是经核对的事实（IPO、股本、锁定协议、解禁时间表、内部人交易、文件、事件、财务，每条带来源），`股票/<代码>.md` 是研究与判断（一句话、三个争议、条件、来源清单、视频）。`scripts/stocks/fetch.mjs` 用 Alpha Vantage（`ALPHAVANTAGE_API_KEY`）抓日线价格、概览、内部人交易，用 Finnhub（可选）抓文件、财报日、新闻，`scripts/stocks/build.mjs` 生成 `site/stocks/<代码>/`。
 SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话里的美国通道读取后手工录入 JSON；自动增量靠 Finnhub。新增一只股票：复制 ANT.json / ANT.md 改内容即可。
 
 ## 页面结构
@@ -27,6 +27,8 @@ SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话
 |---|---|---|
 | `SOSOVALUE_API_KEY` 或 `COINGLASS_API_KEY` | 比特币 ETF 日流入自动化，替代手抄 Farside | sosovalue.com 开发者页 / coinglass.com/pricing 免费档 |
 | `ANTHROPIC_API_KEY` | 周一自动生成 AI 草稿段落（否则只生成数据包） | console.anthropic.com，每周一次约几美分 |
+| `ALPHAVANTAGE_API_KEY` | 个股页：日线价格、公司概览、内部人交易自动更新（每 20 小时一次） | alphavantage.co/support/#api-key，免费，30 秒 |
+| `FINNHUB_API_KEY`（可选） | 个股页：文件列表、财报日、新闻 | finnhub.io/register，免费 |
 本地预览可把同名变量写进 `.env`（已被 .gitignore 排除）。网站地址换成自己域名后，在仓库 Settings → Variables 加 `SITE_URL`，分享卡会用它。
 
 ## 数据来源与授权

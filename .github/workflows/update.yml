@@ -28,6 +28,7 @@ jobs:
       - run: node scripts/stocks/fetch.mjs && node scripts/stocks/build.mjs
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
           SITE_URL: ${{ vars.SITE_URL }}
       - run: node scripts/card.mjs
         env:
