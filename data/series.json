@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T20:53:59.548Z",
+ "generated": "2026-12-22T21:47:09.047Z",
  "series": {
   "tga": {
    "name_zh": "财政部一般账户 TGA",
@@ -10016,6 +10016,10 @@
     {
      "date": "2026-12-18",
      "value": 9017.3
+    },
+    {
+     "date": "2026-12-21",
+     "value": 9162.07
     }
    ]
   },
@@ -33239,7 +33243,7 @@
     },
     {
      "date": "2026-12-22",
-     "value": 2788.79
+     "value": 2788.82
     }
    ]
   },
@@ -194975,7 +194979,7 @@
     },
     {
      "date": "2026-12-22",
-     "value": 581.06
+     "value": 584.02
     }
    ]
   },
@@ -213649,38 +213653,38 @@
     "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026",
     "rows": [
      {
+      "label": "本月触及 $55,000",
+      "prob": 0.155,
+      "key": "poly_btc_up_55000",
+      "prev": null
+     },
+     {
       "label": "本月触及 $52,500",
-      "prob": 0.185,
+      "prob": 0.305,
       "key": "poly_btc_up_52500",
       "prev": null
      },
      {
       "label": "本月触及 $50,000",
-      "prob": 0.415,
+      "prob": 0.62,
       "key": "poly_btc_up_50000",
       "prev": null
      },
      {
-      "label": "本月触及 $47,500",
-      "prob": 0.824,
-      "key": "poly_btc_up_47500",
-      "prev": null
-     },
-     {
       "label": "本月跌到 $42,500",
-      "prob": 0.3385,
+      "prob": 0.2535,
       "key": "poly_btc_dn_42500",
       "prev": null
      },
      {
       "label": "本月跌到 $40,000",
-      "prob": 0.1595,
+      "prob": 0.121,
       "key": "poly_btc_dn_40000",
       "prev": null
      },
      {
       "label": "本月跌到 $37,500",
-      "prob": 0.0825,
+      "prob": 0.0655,
       "key": "poly_btc_dn_37500",
       "prev": null
      }
