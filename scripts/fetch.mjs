@@ -38,16 +38,35 @@ async function stable(){
     source:'DefiLlama', url:'https://defillama.com/stablecoins', data:dedupeSort(rows) };
   log('stable', rows.length, 'rows, last', rows.at(-1));
 }
-// 4. 美联储总资产 (周度, 周三, 百万美元) — H.4.1 当期页解析 + 本地累积 CSV (+ FRED 备援, 国内网络常连不上)
+// 4. 美联储总资产 (周度, 周三, 百万美元) — 每小时解析 H.4.1 当期页; 有缺周时下载美联储官方整包 (FRB_h41_xml.zip, 序列 RESPPA_N.WW) 一次性回填
+function parseH41(html){
+  const m=html.match(/Total assets[\s\S]{0,1500}?([0-9]{1,3}(?:,[0-9]{3})+)/); if(!m) return null;
+  // 页面里同时出现发布日(周四)和数据日(周三), 取第一个是周三的日期
+  const dates=[...html.matchAll(/([A-Z][a-z]{2} \d{1,2}, \d{4})/g)].map(x=>new Date(x[1]+' UTC')).filter(d=>!isNaN(d));
+  const wed=dates.find(d=>d.getUTCDay()===3); if(!wed) return null;
+  return { date:wed.toISOString().slice(0,10), value:+( +m[1].replace(/,/g,'')/100).toFixed(2) };
+}
+async function fedBackfillFromZip(){
+  const os=await import('node:os'); const {execFileSync}=await import('node:child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'h41-')); const zip=path.join(tmp,'h41.zip');
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),180000);
+  try{ const r=await fetch('https://www.federalreserve.gov/releases/h41/data/FRB_h41_xml.zip',{headers:UA,signal:c.signal}); if(!r.ok) throw new Error('HTTP '+r.status);
+    fs.writeFileSync(zip, Buffer.from(await r.arrayBuffer())); } finally{ clearTimeout(t); }
+  const xml=execFileSync('unzip',['-p',zip,'H41_data.xml'],{maxBuffer:1024*1024*1024}).toString('utf8');
+  const i=xml.indexOf('SERIES_NAME="RESPPA_N.WW"'); if(i<0) throw new Error('RESPPA_N.WW not found'); const blk=xml.slice(i, xml.indexOf('</kf:Series>',i));
+  const rows=[]; for(const o of blk.matchAll(/<frb:Obs [^>]*?OBS_VALUE="([^"]+)"[^>]*?TIME_PERIOD="(\d{4}-\d{2}-\d{2})"/g)){ if(o[2]>=SINCE && /^\d+(\.\d+)?$/.test(o[1]) && +o[1]>0) rows.push({date:o[2], value:+(o[1]/100).toFixed(2)}); }
+  fs.rmSync(tmp,{recursive:true,force:true}); return rows;
+}
 async function fed(){
   const f=path.join(ROOT,'data/fed_assets.csv'); let rows=readCSV(f);
-  try{ const html=await getText('https://www.federalreserve.gov/releases/h41/current/h41.htm');
-    const m=html.match(/Total assets[\s\S]{0,1500}?([0-9]{1,3}(?:,[0-9]{3})+)/); const d=html.match(/Wednesday<[^>]*>\s*<[^>]*>?\s*([A-Z][a-z]{2} \d{1,2}, \d{4})/) || html.match(/([A-Z][a-z]{2} \d{1,2}, \d{4})/);
-    if(m&&d){ const date=new Date(d[1]+' UTC').toISOString().slice(0,10); const value=+( +m[1].replace(/,/g,'')/100).toFixed(2); rows.push({date,value}); log('fed h41 current', date, value); }
+  try{ const r=parseH41(await getText('https://www.federalreserve.gov/releases/h41/current/h41.htm'));
+    if(r){ rows.push(r); log('fed h41 current', r.date, r.value); }
   }catch(e){ out.notes.push('H.4.1 当期页抓取失败: '+e.message); }
-  try{ const csv=await getText('https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL',15000);
-    if(csv.startsWith('observation_date')||csv.startsWith('DATE')){ for(const l of csv.trim().split('\n').slice(1)){ const [d,v]=l.split(','); if(d>=SINCE && v!=='.') rows.push({date:d,value:+(v/100).toFixed(2)}); } log('fed FRED backfill ok'); }
-  }catch(e){ out.notes.push('FRED 不可达(国内网络正常现象)，美联储总资产只累积每周当期值'); }
+  // 缺周检测: 自 SINCE 起每个周三 (最近一周允许尚未发布)
+  const have=new Set(rows.map(r=>r.date)); const miss=[]; const cutoff=new Date(Date.now()-8*864e5);
+  for(let d=new Date(SINCE+'T00:00:00Z'); d<cutoff; d.setUTCDate(d.getUTCDate()+1)){ if(d.getUTCDay()===3 && !have.has(d.toISOString().slice(0,10))) miss.push(d.toISOString().slice(0,10)); }
+  if(miss.length){ try{ const z=await fedBackfillFromZip(); rows.push(...z); log('fed zip backfill', z.length, 'rows for', miss.length, 'missing weeks'); }
+    catch(e){ out.notes.push('H.4.1 整包回填失败: '+e.message); } }
   rows=dedupeSort(rows); writeCSV(f,rows,'date,value_yi_usd');
   out.series.fed={ name_zh:'美联储总资产', name_en:'Fed total assets', unit:'亿美元', freq:'weekly(Wed)',
     source:'Federal Reserve H.4.1', url:'https://www.federalreserve.gov/releases/h41/', data:rows };
