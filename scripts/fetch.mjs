@@ -78,11 +78,33 @@ async function etf(){
     source:'Farside Investors (手工录入)', url:'https://farside.co.uk/btc/', data:dedupeSort(rows) };
   log('etf manual', rows.length,'rows');
 }
-// 6. 黄金 ETF 持仓 (吨) — 手工 CSV: data/manual/gold_etf.csv (世界黄金协会条款限制商用抓取，只手工记录公开数字并注明出处)
+// 6. 黄金 ETF 持仓 (吨) — 自动: SPDR GLD 官方历史数据 (api.spdrgoldshares.com, xlsx, 日度) ; 手工: data/manual/gold_etf.csv (世界黄金协会全球口径, 条款限制抓取)
+async function gld(){
+  const os=await import('node:os'); const {execFileSync}=await import('node:child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gld-')); const x=path.join(tmp,'gld.xlsx');
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),90000);
+  try{ const r=await fetch('https://api.spdrgoldshares.com/api/v1/historical-archive?product=gld&exchange=NYSE&lang=en',{headers:{...UA,Referer:'https://www.spdrgoldshares.com/'},signal:c.signal}); if(!r.ok) throw new Error('HTTP '+r.status);
+    fs.writeFileSync(x, Buffer.from(await r.arrayBuffer())); } finally{ clearTimeout(t); }
+  const unz=n=>execFileSync('unzip',['-p',x,n],{maxBuffer:256*1024*1024}).toString('utf8');
+  const strs=[...unz('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>m[1].replace(/<[^>]+>/g,''));
+  const sheet=unz('xl/worksheets/sheet2.xml'); const rows=[]; let cols=null;
+  const MON={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+  for(const r of sheet.matchAll(/<row [^>]*>([\s\S]*?)<\/row>/g)){
+    const cells={}; for(const m of r[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*)>([\s\S]*?)<\/c>/g)){ const v=m[3].match(/<v>(.*?)<\/v>/); let val=v?v[1]:''; if(/t="s"/.test(m[2])) val=strs[+val]; cells[m[1]]=val; }
+    if(!cols){ cols={}; for(const [k,v] of Object.entries(cells)){ if(v==='Date') cols.date=k; if(v==='Tonnes of Gold') cols.t=k; } if(!cols.date||!cols.t) cols=null; continue; }
+    const dm=(cells[cols.date]||'').match(/^(\d{1,2})-([A-Z][a-z]{2})-(\d{4})$/); const v=+cells[cols.t]; if(!dm||!(v>0)) continue;
+    const date=`${dm[3]}-${MON[dm[2]]}-${dm[1].padStart(2,'0')}`; if(date>=SINCE) rows.push({date,value:+v.toFixed(2)});
+  }
+  fs.rmSync(tmp,{recursive:true,force:true}); if(!rows.length) throw new Error('no rows parsed'); return dedupeSort(rows);
+}
 async function gold(){
-  const rows=readCSV(path.join(ROOT,'data/manual/gold_etf.csv'));
-  out.series.gold={ name_zh:'全球黄金 ETF 持仓', name_en:'Global gold ETF holdings', unit:'吨', freq:'weekly(manual)',
-    source:'World Gold Council (手工录入)', url:'https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows', data:dedupeSort(rows) };
+  try{ const rows=await gld(); log('gold GLD', rows.length, 'rows, last', rows.at(-1));
+    out.series.gold={ name_zh:'SPDR GLD 黄金持仓', name_en:'SPDR Gold Shares holdings', unit:'吨', freq:'daily',
+      source:'SPDR Gold Shares (State Street / World Gold Trust Services) 历史数据', url:'https://www.spdrgoldshares.com/usa/historical-data/', data:rows };
+  }catch(e){ out.notes.push('GLD 历史数据抓取失败: '+e.message); }
+  const wgc=dedupeSort(readCSV(path.join(ROOT,'data/manual/gold_etf.csv')));
+  if(wgc.length) out.series.gold_wgc={ name_zh:'全球黄金 ETF 持仓', name_en:'Global gold ETF holdings', unit:'吨', freq:'weekly(manual)',
+    source:'World Gold Council (手工录入)', url:'https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows', data:wgc };
 }
 for (const fn of [tga,rrp,stable,fed,etf,gold]) { try{ await fn(); }catch(e){ out.notes.push(fn.name+' 失败: '+e.message); console.error(fn.name,e.message);} }
 // 净流动性 = 美联储总资产 − TGA − RRP，按周三对齐

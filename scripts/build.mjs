@@ -64,6 +64,8 @@ ${weeks[wl].map(r=>`<tr><td>${r.date}</td><td class="num ${r.value>0?'up':r.valu
 <tr><td>上周合计 <span class="en">Last week</span></td><td class="num">${signed(sum(weeks[wp]),2)}</td></tr></tbody></table><p class="note">单位：亿美元。来源：Farside Investors，日度加总，手工录入。</p>` : '<div class="empty">待录入</div>';
 const st=S.stable?.data||[]; const st1=last(st), st7=st[st.length-8];
 const stLine = st1 ? `<p class="kpi"><b>${fmt(st1.value,0)}</b> 亿美元 <span class="en">USD stablecoin supply</span> · 一周 ${signed(st1.value-(st7?.value),0)} · ${st1.date}</p>` : '';
+const gd=S.gold?.data||[]; const g1=last(gd), g7=gd[gd.length-6];
+const gLine = g1 ? `<p class="kpi"><b>${fmt(g1.value,1)}</b> 吨 <span class="en">GLD tonnes</span> · 五个交易日 ${signed(g1.value-(g7?.value),1)} · ${g1.date}</p>` : '';
 const tg=S.tga?.data||[], rp=S.rrp?.data||[];
 const condRows = sec('条件').split('\n').filter(l=>l.trim().startsWith('-')).map(l=>l.replace(/^-\s*/,'').split('|').map(s=>s.trim()));
 const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,7 +105,8 @@ footer{margin-top:48px;font-size:13px;color:var(--muted)}footer a{color:var(--mu
 <section class="card"><h3>美元稳定币总供应 · 近 12 个月 <span class="en">daily, 亿美元</span></h3>${stLine}${lineChart(since(st,365),{d:0})}</section>
 
 <h2>03 黄金<span class="en">Gold</span></h2>
-<section class="card"><h3>全球黄金 ETF 持仓 <span class="en">weekly, 吨</span></h3>${lineChart(S.gold?.data||[],{d:0})}<p class="note">央行购金为月度数据且滞后约两个月，放在长期数据库，不每周更新。</p></section>
+<section class="card"><h3>SPDR GLD 黄金持仓 · 近 12 个月 <span class="en">daily, 吨</span></h3>${gLine}${lineChart(since(gd,365),{d:0})}<p class="note">GLD 是全球最大的黄金 ETF，持仓变化是最快能看到的黄金 ETF 资金信号；全球口径（世界黄金协会，月度）${S.gold_wgc?.data?.length? '见下' : '待手工录入'}。央行购金为月度数据且滞后约两个月，放在长期数据库，不每周更新。</p></section>
+${S.gold_wgc?.data?.length? `<section class="card"><h3>全球黄金 ETF 持仓 <span class="en">manual, 吨</span></h3>${lineChart(S.gold_wgc.data,{d:0})}</section>` : ''}
 
 <h2>04 本周判断<span class="en">This week's call</span></h2>
 <section class="card judge">${sec('判断').split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</section>

@@ -6,7 +6,7 @@
 1. 周一早上双击 `更新.sh`（或终端 `./更新.sh`）：自动抓数据、生成 `site/index.html` 并打开。
 2. 手工补两份 CSV（各 2 分钟）：
    - `data/manual/etf_flows.csv`：打开 https://farside.co.uk/btc/ ，抄上周 5 个交易日的 Total 列（百万美元）。
-   - `data/manual/gold_etf.csv`：打开世界黄金协会 ETF 页面，抄最新一周全球持仓（吨）。
+   - （可选）`data/manual/gold_etf.csv`：世界黄金协会全球持仓（吨），手工抄；GLD 持仓已自动抓取。
 3. 写 `周报/当期.md` 的「判断」「条件」「复盘」，再跑一次 `更新.sh`。
 4. 把上一期的 `当期.md` 复制一份存到 `周报/归档/YYYY-MM-DD.md`，这是判断记录库。
 5. 发布：`site/index.html` 整个文件夹可以直接放到 GitHub Pages / Cloudflare Pages / Vercel。
@@ -19,7 +19,8 @@
 | 美联储总资产 | 美联储 H.4.1 当期页 | 自动，每周累积到 `data/fed_assets.csv` | 公共领域 |
 | 稳定币供应 | DefiLlama 开放 API | 自动 | 开放数据 |
 | 比特币 ETF 净流入 | Farside Investors | 手工录入 | Farside 用 Cloudflare 禁抓取，手工抄公开数字并注明出处 |
-| 黄金 ETF 持仓 | 世界黄金协会 | 手工录入 | WGC 条款限制商业抓取和再发布，只手工记录并注明出处；开始收费前要写邮件申请授权或换 SPDR/iShares 发行商数据 |
+| 黄金 ETF 持仓 (GLD) | SPDR Gold Shares 官方历史数据 (api.spdrgoldshares.com) | 自动, 日度 | 文件免责声明写明“未经书面同意不得转载或再分发”；我们只展示每日吨数并注明出处。开始收费前要写邮件给 State Street / World Gold Trust Services 确认 |
+| 全球黄金 ETF 持仓 | 世界黄金协会 | 手工录入(可选) | WGC 条款限制商业抓取和再发布，只手工记录并注明出处 |
 
 美联储总资产历史由 H.4.1 每周历史页（周四发布）自动回填，缺哪周补哪周，每次最多 60 页（环境变量 MAX_BACKFILL 可调）。FRED 国内外都常超时，已不依赖。
 
