@@ -14,13 +14,16 @@ for(const t of tickers){
   const out={ ticker:t, generated:new Date().toISOString(), px:prev.px||[], finnhub:prev.finnhub||null, notes:[] };
   // 价格与基本面：Alpha Vantage（免费 key，每日 25 次），每 20 小时抓一次；无 key 时保留上次数据
   const AV=process.env.ALPHAVANTAGE_API_KEY; const fresh = prev.av_at && (Date.now()-new Date(prev.av_at).getTime()) < 20*3600e3;
-  if(AV && !fresh){ const av=async fn=>{ const j=await getJSON(`https://www.alphavantage.co/query?function=${fn}&symbol=${t}&apikey=${AV}${fn==='TIME_SERIES_DAILY'?'&outputsize=full':''}`); if(j.Note||j.Information) throw new Error((j.Note||j.Information).slice(0,80)); return j; };
-    try{ const j=await av('TIME_SERIES_DAILY'); const ts=j['Time Series (Daily)']||{}; const cut=new Date(Date.now()-730*864e5).toISOString().slice(0,10);
-      const px=Object.entries(ts).filter(([d])=>d>=cut).map(([d,v])=>({date:d, close:+v['4. close'], volume:+v['5. volume']||0})).sort((a,b)=>a.date<b.date?-1:1);
-      if(px.length){ out.px=px; out.px_source='Alpha Vantage'; log(t,'px alphavantage',px.length,'rows, last',px.at(-1)); } }catch(e){ out.notes.push('Alpha Vantage 价格失败: '+e.message); log(t,'av px failed',e.message); }
+  // 免费档限制：outputsize=full 为付费参数，只取最近 100 个交易日（compact），与已有数据按日期合并累积；每次调用间隔 13 秒避开每分钟限速
+  if(AV && !fresh){ const av=async fn=>{ await new Promise(r=>setTimeout(r,13000)); const j=await getJSON(`https://www.alphavantage.co/query?function=${fn}&symbol=${t}&apikey=${AV}&outputsize=compact`); if(j.Note||j.Information) throw new Error((j.Note||j.Information).slice(0,80)); return j; };
+    try{ const j=await av('TIME_SERIES_DAILY'); const ts=j['Time Series (Daily)']||{};
+      const m=new Map((prev.px||[]).map(r=>[r.date,r])); for(const [d,v] of Object.entries(ts)) m.set(d,{date:d, close:+v['4. close'], volume:+v['5. volume']||0});
+      const px=[...m.values()].sort((a,b)=>a.date<b.date?-1:1);
+      if(Object.keys(ts).length){ out.px=px; out.px_source='Alpha Vantage'; out.av_ok=true; log(t,'px alphavantage',Object.keys(ts).length,'new, total',px.length,'last',px.at(-1)); } }catch(e){ out.notes.push('Alpha Vantage 价格失败: '+e.message); log(t,'av px failed',e.message); }
     try{ out.overview=await av('OVERVIEW'); }catch(e){ out.notes.push('Alpha Vantage 概览失败: '+e.message); }
     try{ const j=await av('INSIDER_TRANSACTIONS'); out.av_insiders=(j.data||[]).slice(0,200); log(t,'av insiders',out.av_insiders.length); }catch(e){ out.notes.push('Alpha Vantage 内部人失败: '+e.message); }
-    out.av_at=new Date().toISOString();
+    // 成功则 20 小时后再抓；失败则 2 小时后重试（不把每日 25 次额度烧在持续失败上）
+    out.av_at=out.av_ok? new Date().toISOString() : new Date(Date.now()-18*3600e3).toISOString();
   } else { if(prev.overview) out.overview=prev.overview; if(prev.av_insiders) out.av_insiders=prev.av_insiders; if(prev.av_at) out.av_at=prev.av_at; if(!AV) out.notes.push('未设置 ALPHAVANTAGE_API_KEY：价格与自动内部人数据待配置'); }
   if(FH){ const fh={}; const base='https://finnhub.io/api/v1'; const h={'X-Finnhub-Token':FH};
     const from=new Date(Date.now()-400*864e5).toISOString().slice(0,10), to=new Date().toISOString().slice(0,10);
