@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T15:00:21.412Z",
+ "generated": "2026-12-23T15:03:59.792Z",
  "series": {
   "tga": {
    "name_zh": "财政部一般账户 TGA",
@@ -213699,7 +213699,7 @@
     "rows": [
      {
       "label": "本月触及 $55,000",
-      "prob": 0.075,
+      "prob": 0.08,
       "key": "poly_btc_up_55000",
       "prev": null
      },
@@ -213711,25 +213711,25 @@
      },
      {
       "label": "本月触及 $50,000",
-      "prob": 0.385,
+      "prob": 0.42,
       "key": "poly_btc_up_50000",
       "prev": null
      },
      {
       "label": "本月跌到 $42,500",
-      "prob": 0.3365,
+      "prob": 0.2985,
       "key": "poly_btc_dn_42500",
       "prev": null
      },
      {
       "label": "本月跌到 $40,000",
-      "prob": 0.1735,
+      "prob": 0.155,
       "key": "poly_btc_dn_40000",
       "prev": null
      },
      {
       "label": "本月跌到 $37,500",
-      "prob": 0.0885,
+      "prob": 0.0785,
       "key": "poly_btc_dn_37500",
       "prev": null
      }
@@ -213824,7 +213824,7 @@
    },
    {
     "sym": "USDC",
-    "yi": 686,
+    "yi": 687,
     "share": 24.5
    },
    {
