@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T13:08:10.444Z",
+ "generated": "2026-12-23T14:08:43.018Z",
  "series": {
   "tga": {
    "name_zh": "财政部一般账户 TGA",
@@ -33247,7 +33247,7 @@
     },
     {
      "date": "2026-12-23",
-     "value": 2785.41
+     "value": 2785.04
     }
    ]
   },
@@ -72790,6 +72790,13 @@
      "sofr": 4.17,
      "iorb": 4.15,
      "effr": 4.14
+    },
+    {
+     "date": "2026-12-22",
+     "value": 2,
+     "sofr": 4.17,
+     "iorb": 4.15,
+     "effr": 4.14
     }
    ]
   },
@@ -87818,6 +87825,12 @@
      "value": 4.14,
      "lo": 4,
      "hi": 4.25
+    },
+    {
+     "date": "2026-12-22",
+     "value": 4.14,
+     "lo": 4,
+     "hi": 4.25
     }
    ]
   },
@@ -95120,6 +95133,10 @@
     {
      "date": "2026-12-22",
      "value": 0.02
+    },
+    {
+     "date": "2026-12-23",
+     "value": 0.01
     }
    ]
   },
@@ -195007,7 +195024,7 @@
     },
     {
      "date": "2026-12-23",
-     "value": 593.72
+     "value": 594.04
     }
    ]
   },
@@ -213655,13 +213672,13 @@
      },
      {
       "label": "不变",
-      "prob": 0.145,
+      "prob": 0.105,
       "key": "poly_fed_不变",
       "prev": null
      },
      {
       "label": "加 25bp",
-      "prob": 0.845,
+      "prob": 0.875,
       "key": "poly_fed_加 25bp",
       "prev": null
      },
@@ -213682,37 +213699,37 @@
     "rows": [
      {
       "label": "本月触及 $55,000",
-      "prob": 0.115,
+      "prob": 0.095,
       "key": "poly_btc_up_55000",
       "prev": null
      },
      {
       "label": "本月触及 $52,500",
-      "prob": 0.245,
+      "prob": 0.205,
       "key": "poly_btc_up_52500",
       "prev": null
      },
      {
       "label": "本月触及 $50,000",
-      "prob": 0.525,
+      "prob": 0.465,
       "key": "poly_btc_up_50000",
       "prev": null
      },
      {
       "label": "本月跌到 $42,500",
-      "prob": 0.2735,
+      "prob": 0.3015,
       "key": "poly_btc_dn_42500",
       "prev": null
      },
      {
       "label": "本月跌到 $40,000",
-      "prob": 0.141,
+      "prob": 0.159,
       "key": "poly_btc_dn_40000",
       "prev": null
      },
      {
       "label": "本月跌到 $37,500",
-      "prob": 0.0725,
+      "prob": 0.083,
       "key": "poly_btc_dn_37500",
       "prev": null
      }
@@ -213775,13 +213792,13 @@
      },
      {
       "label": "不变",
-      "prob": 0.145,
+      "prob": 0.125,
       "key": "kalshi_fed_不变",
       "prev": null
      },
      {
       "label": "加 25bp",
-      "prob": 0.835,
+      "prob": 0.855,
       "key": "kalshi_fed_加 25bp",
       "prev": null
      },
