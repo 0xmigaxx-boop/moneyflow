@@ -1,0 +1,390 @@
+{
+  "ticker": "COIN",
+  "name": "Coinbase Global, Inc.",
+  "name_zh": "Coinbase（美国最大合规加密交易所）",
+  "exchange": "Nasdaq",
+  "cik": "0001679788",
+  "fye": "12-31",
+  "sector": "加密交易所 / 稳定币 / 衍生品 / 预测市场",
+  "tags": [
+    "Crypto",
+    "USDC",
+    "2021 直接上市",
+    "控股公司"
+  ],
+  "updated": "2026-12-23",
+  "ipo": {
+    "price": 250,
+    "first_trade": "2021-04-14",
+    "note": "2021-04-14 纳斯达克直接上市，参考价 $250，首日开盘 $381。无传统 IPO 锁定期；\"较发行价\"以参考价计"
+  },
+  "shares": {
+    "class_a": 223729527,
+    "class_b": 41033891,
+    "as_of": "2026-10-22（Q3 10-Q 封面）",
+    "total_common_est": 264763418,
+    "options_outstanding": 8167446,
+    "options_waep": 22.0,
+    "note": "A 类 1 票/股，B 类 20 票/股。options_outstanding 为 CEO 一人 60 天内可行权期权（2019 年授予 $18.71 + 2020 年绩效期权 $23.46 已归属部分），全公司期权与 RSU 总量见年报。2026 年 1 月回购授权扩至 40 亿美元，截至 Q3 末已用 20 亿、回购 10,169,729 股；Q3 单季仅回购 3.8 万股，回购基本暂停",
+    "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/R1.htm"
+  },
+  "control": "CEO Brian Armstrong 持有 B 类 25,639,618 股（62.5%）加独立受托人信托 9,865,967 股（24.0%），合计约 68.5% 总投票权（代理书口径 49.6% + 18.9%）；全体董事高管合计 60.4%（不含信托）。Coinbase 是纳斯达克规则下的\"受控公司\"。联合创始人 Fred Ehrsam 持 B 类 5,511,848 股（10.6% 投票权）。来源：2026-04-24 DEF 14A，截至 2026-03-31。",
+  "lockup": {
+    "source": "无 IPO 锁定期（2021 年直接上市）；供应变化见下方说明",
+    "cohorts": [],
+    "schedule": [],
+    "schedule_note": "2021 年直接上市，无 IPO 锁定期。当前股份供应变化来自三处：回购（减少）、股权激励归属（每季 2/20、5/20、8/20、11/20 集中归属，伴随 F 类代扣）、以及 CEO 2020 年绩效期权行权（已归属未行权 561 万股，行权后须持有一年）"
+  },
+  "insiders": [
+    {
+      "date": "2026-11-24",
+      "who": "Jennifer Jones（CAO，已宣布退休）",
+      "type": "S 卖出（10b5-1，2026-03-06 订立）",
+      "shares": 2079,
+      "price": 107.44,
+      "after": 857,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000185143226000004/xslF345X06/form4-11252026_041104.xml",
+      "note": "11-20 归属 6,409 股、代扣 3,473 股后卖出"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "Emilie Choi（总裁兼 COO）",
+      "type": "F 代扣税（非卖出）",
+      "shares": 18037,
+      "price": 108.87,
+      "after": 586500,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000185165826000005/xslF345X06/form4-11242026_041106.xml",
+      "note": "同日 4 批 RSU 归属 36,375 股；另持信托/LLC 130,452 股"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "Alesia Haas（CFO）",
+      "type": "F 代扣税（非卖出）",
+      "shares": 8339,
+      "price": 108.87,
+      "after": 353853,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000166871126000004/xslF345X06/form4-11242026_041109.xml",
+      "note": "同日 RSU 归属 16,816 股"
+    },
+    {
+      "date": "2026-10-02",
+      "who": "Marc Andreessen（董事，LAMA Community Trust）",
+      "type": "S 卖出（10b5-1，2026-06-05 订立）",
+      "shares": 6838,
+      "price": 198.0,
+      "after": 1108972,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000116007726000010/xslF345X06/form4-10052026_091019.xml",
+      "note": "计划每月卖 13,676 + 6,838 股（9/8、9/21、10/1、10/2 均按此节奏）"
+    },
+    {
+      "date": "2026-10-01",
+      "who": "Marc Andreessen（董事）",
+      "type": "S 卖出（10b5-1）",
+      "shares": 13676,
+      "price": 186.18,
+      "after": 1115810,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000116007726000010/xslF345X06/form4-10052026_091019.xml",
+      "note": ""
+    },
+    {
+      "date": "2026-09-21",
+      "who": "Alesia Haas（CFO）",
+      "type": "S 卖出（10b5-1，2025-09-03 订立）",
+      "shares": 39030,
+      "price": 205.1,
+      "after": 345376,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000109/xslF345X06/wk-form4_1790194735.xml",
+      "note": "四档 $203.67–$207.11 加权，约 800 万美元；为 2026 年高管最大一笔卖出"
+    },
+    {
+      "date": "2026-09-21",
+      "who": "Marc Andreessen（董事）",
+      "type": "S 卖出（10b5-1）",
+      "shares": 6838,
+      "price": 205.05,
+      "after": 1129486,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000108/xslF345X06/wk-form4_1790194716.xml",
+      "note": ""
+    },
+    {
+      "date": "2026-09-08",
+      "who": "Marc Andreessen（董事）",
+      "type": "S 卖出（10b5-1）",
+      "shares": 13676,
+      "price": 181.14,
+      "after": 1136324,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000107/xslF345X06/wk-form4_1789071473.xml",
+      "note": ""
+    },
+    {
+      "date": "2026-09-01",
+      "who": "Fred Wilson（董事，家族信托）",
+      "type": "S 卖出（10b5-1，2026-02-18 订立）",
+      "shares": 10000,
+      "price": 178.9,
+      "after": 0,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000106/xslF345X06/wk-form4_1788471072.xml",
+      "note": "2012 Delaware Trust 清仓；本人与配偶仍直接持有 184,973 股"
+    },
+    {
+      "date": "2026-08-24",
+      "who": "Jennifer Jones（CAO）",
+      "type": "S 卖出（10b5-1）",
+      "shares": 2062,
+      "price": 188.75,
+      "after": 0,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000099/xslF345X06/wk-form4_1787775437.xml",
+      "note": ""
+    },
+    {
+      "date": "2026-08-20",
+      "who": "Emilie Choi（总裁兼 COO）",
+      "type": "F 代扣税（非卖出）",
+      "shares": 18037,
+      "price": 160.2,
+      "after": 568122,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000096/xslF345X06/wk-form4_1787603694.xml",
+      "note": "8-15 新获 67,353 股 RSU（两年归属）"
+    },
+    {
+      "date": "2026-08-20",
+      "who": "Alesia Haas（CFO）",
+      "type": "F 代扣税（非卖出）",
+      "shares": 8339,
+      "price": 160.2,
+      "after": 384406,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000093/xslF345X06/wk-form4_1787603376.xml",
+      "note": ""
+    },
+    {
+      "date": "2026-08-03",
+      "who": "Fred Wilson（董事，信托 + USV 基金）",
+      "type": "S 卖出（信托部分 10b5-1）",
+      "shares": 35068,
+      "price": 144.31,
+      "after": 10000,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000090/xslF345X06/wk-form4_1785961036.xml",
+      "note": "信托 10,000 股 $142–152；USV 2024 基金 25,068 股为多位股东的大宗交易，不在计划内"
+    },
+    {
+      "date": "2025-11-26",
+      "who": "Brian Armstrong（CEO）",
+      "type": "S 卖出（10b5-1）",
+      "shares": null,
+      "price": null,
+      "after": null,
+      "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000045/coin-20260424.htm",
+      "note": "代理书披露 2025-11-10 与 11-26 两笔 10b5-1 卖出的 Form 4 迟报；2025 年行权 160,000 股、变现 3,913 万美元。2026 年至 12-23 无 Armstrong Form 4"
+    }
+  ],
+  "insiders_note": "公司政策要求高管所有公开市场买卖必须通过 10b5-1 计划。2026-09-24 至 12-23 窗口：S 类合计 22,593 股（约 412 万美元，全部按计划），F 类代扣 29,849 股，无期权行权、无 P 类买入。",
+  "filings": [
+    {
+      "date": "2026-11-30",
+      "form": "8-K",
+      "desc": "Item 5.02：任命 Saqib Baig（前 Peloton CAO）为首席会计官，基薪 51.5 万、签约奖 27 万、首批 RSU 379 万美元",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000125/coin-20261130.htm"
+    },
+    {
+      "date": "2026-10-29",
+      "form": "10-Q",
+      "desc": "2026 Q3 季报：收入 12.16 亿、净利 7.19 亿（含 7.15 亿加密资产投资收益）；A 类 223,729,527 / B 类 41,033,891 股",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm"
+    },
+    {
+      "date": "2026-10-29",
+      "form": "8-K + Ex.99.1",
+      "desc": "Q3 业绩演示（42 页）：调整后 EBITDA 3.33 亿、预测市场年化收入 2 亿+、Q4 展望",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000121/q326earningsdeck_vsec.htm"
+    },
+    {
+      "date": "2026-10-02",
+      "form": "8-K",
+      "desc": "Item 5.02：CAO Jennifer Jones 宣布退休",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000113/coin-20260929.htm"
+    },
+    {
+      "date": "2026-09-02",
+      "form": "8-K",
+      "desc": "Item 5.02：董事会扩至 10 人，任命 Anthony Armstrong 为董事（审计委员会）",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000101/coin-20260901.htm"
+    },
+    {
+      "date": "2026-07-30",
+      "form": "10-Q",
+      "desc": "2026 Q2 季报：收入 12.2 亿、净亏 3.59 亿；偿还 13 亿 2026 年可转债",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000088/coin-20260630.htm"
+    },
+    {
+      "date": "2026-07-23",
+      "form": "8-K",
+      "desc": "Item 5.02：首席人事官 Lawrence Brock 离任（8-17 生效）",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000080/coin-20260722.htm"
+    },
+    {
+      "date": "2026-07-09",
+      "form": "8-K",
+      "desc": "Item 5.02：首席法务官 Paul Grewal 离任（7-31 生效），Molly Abraham 接任总法律顾问",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000119312526299667/d74758d8k.htm"
+    },
+    {
+      "date": "2026-06-18",
+      "form": "8-K",
+      "desc": "Item 5.07：股东大会结果，9 位董事全部当选，Gokul Rajaram 反对票最多（3,540 万）；无薪酬投票、无股东提案",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000075/coin-20260616.htm"
+    },
+    {
+      "date": "2026-04-24",
+      "form": "DEF 14A",
+      "desc": "代理书：持股表、CEO 2025 总薪酬 971 万（其中安保 764 万）、CEO 薪酬比 45:1",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000045/coin-20260424.htm"
+    },
+    {
+      "date": "2026-02-12",
+      "form": "10-K",
+      "desc": "2025 年报：收入 71.8 亿、净利 12.6 亿",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001679788&type=10-K&dateb=&owner=include&count=10"
+    }
+  ],
+  "events": [
+    {
+      "date": "2027-02-11",
+      "what": "2026 年报与 Q4 业绩（预计）",
+      "status": "预计",
+      "why": "2025 年报于 2026-02-12 发布、Q3 季报 10-29；Q4 展望：交易收入 10 月前 25 天约 1.65 亿，订阅与服务 5.5–6.3 亿"
+    },
+    {
+      "date": "2027-02-20",
+      "what": "季度 RSU 集中归属日（2/20）",
+      "status": "已披露",
+      "why": "COO/CFO/CAO 等每季 2/20、5/20、8/20、11/20 归属，伴随 F 类代扣与 10b5-1 卖出；新 CAO 首批 RSU 从此日起归属"
+    },
+    {
+      "date": "2026-12-31",
+      "what": "Coinbase Pro 重启（Q4）：现货、期货、永续、期权、股票统一账户",
+      "status": "公司指引",
+      "why": "Q3 演示披露；INTX/Deribit 整合已于 10 月完成，公司提示整合期成交量\"短期波动\""
+    },
+    {
+      "date": "2027-04-30",
+      "what": "2027 年度股东大会代理书（预计）",
+      "status": "预计",
+      "why": "2026 年为 4-24 发布、6-16 开会；关注 CEO 持股与 10b5-1 计划披露"
+    },
+    {
+      "date": "2027-05-20",
+      "what": "季度 RSU 集中归属日（5/20）",
+      "status": "已披露",
+      "why": ""
+    }
+  ],
+  "financials": {
+    "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001679788.json",
+    "revenue": [
+      {
+        "period": "FY2022",
+        "usd": 3194208000
+      },
+      {
+        "period": "FY2023",
+        "usd": 3108383000
+      },
+      {
+        "period": "FY2024",
+        "usd": 6564028000
+      },
+      {
+        "period": "FY2025",
+        "usd": 7181325000
+      },
+      {
+        "period": "2025Q3",
+        "usd": 1868693000
+      },
+      {
+        "period": "2025Q4",
+        "usd": 1781129000
+      },
+      {
+        "period": "2026Q1",
+        "usd": 1412982000
+      },
+      {
+        "period": "2026Q2",
+        "usd": 1220068000
+      },
+      {
+        "period": "2026Q3",
+        "usd": 1215582000
+      }
+    ],
+    "net_income": [
+      {
+        "period": "FY2022",
+        "usd": -2624949000
+      },
+      {
+        "period": "FY2023",
+        "usd": 94871000
+      },
+      {
+        "period": "FY2024",
+        "usd": 2579066000
+      },
+      {
+        "period": "FY2025",
+        "usd": 1260327000
+      },
+      {
+        "period": "2025Q3",
+        "usd": 432552000
+      },
+      {
+        "period": "2025Q4",
+        "usd": -666733000
+      },
+      {
+        "period": "2026Q1",
+        "usd": -394117000
+      },
+      {
+        "period": "2026Q2",
+        "usd": -359468000
+      },
+      {
+        "period": "2026Q3",
+        "usd": 718697000
+      }
+    ],
+    "cash": [
+      {
+        "period": "2025-12-31",
+        "usd": 11285452000
+      },
+      {
+        "period": "2026-09-30",
+        "usd": 8603791000
+      }
+    ],
+    "equity_2026q3": 13940181000,
+    "assets_2026q3": 27385314000,
+    "debt_note": "长期债务 59.5 亿美元（2029/2030/2032 可转债 + 两期优先票据），2026-06 到期的 13 亿 0.5% 可转债已用现金偿还；另持加密资产投资 22.2 亿、战略投资 8.7 亿。",
+    "revenue_mix_2026q3": {
+      "消费者交易": 450112000,
+      "机构交易": 91650000,
+      "其他交易": 48462000,
+      "稳定币收入": 306905000,
+      "链上质押奖励": 85738000,
+      "利息与融资费": 68560000,
+      "其他订阅服务": 109035000,
+      "公司利息及其他": 55120000
+    },
+    "note": "2025Q4 为年报减前三季推算。Q3 2026 净利 7.19 亿里 7.15 亿是持有加密资产的公允价值收益，经营利润只有 6,200 万；调整后 EBITDA 3.33 亿。消费者交易收入同比腰斩（8.44 亿→4.50 亿），稳定币收入 3.07 亿已接近消费者交易收入，占净收入 49% 的订阅与服务成为主要支柱。单一对手方（Circle/USDC 分成）占总收入 27%。平台 USDC 均值 220 亿（历史新高），约占 USDC 总量 30%。预测市场年化收入 2 亿+。"
+  },
+  "competitors_watch": [
+    "Brief Equity",
+    "StockTitan /sec-filings/COIN",
+    "富途牛牛 COIN",
+    "Robinhood HOOD（同赛道对标）"
+  ]
+}
