@@ -6,6 +6,7 @@ old_date=$(grep -m1 -oE '^# [0-9]{4}-[0-9]{2}-[0-9]{2}' $cur | cut -c3-)
 old_no=$(grep -m1 -oE 'Issue [0-9]+' $cur | grep -oE '[0-9]+')
 [ -z "$old_date" ] && { echo "当期.md 标题需为 '# YYYY-MM-DD · Issue NNN'"; exit 1; }
 cp $cur 周报/归档/$old_date.md
+[ -f 周报/当期.en.md ] && cp 周报/当期.en.md 周报/归档/$old_date.en.md
 new_no=$(printf '%03d' $((10#$old_no + 1)))
 today=$(date +%F)
 old_cond=$(awk '/^## 条件/{f=1;next} /^## /{f=0} f' $cur | sed '/^$/d')
@@ -34,5 +35,25 @@ $old_cond
 ## 备注
 - 
 MD
+cat > 周报/当期.en.md <<MD
+## Conclusion
+(One sentence, shown at the top. Write it in English from the facts; do not translate the Chinese.)
+
+## Call
+(Two to four sentences: what happened to the money picture this week, how you read it, what matters most.)
+
+## Conditions
+- (condition) | (effect on the call)
+- (condition) | (effect on the call)
+
+## Calendar
+- (Day MM-DD) | (event) | (why it matters)
+
+## Review
+Last issue ($old_date): see the Chinese file for the original call; tag each prior condition right / wrong / not triggered.
+
+## Notes
+- 
+MD
 node scripts/fetch.mjs >/dev/null 2>&1; node scripts/brief.mjs 2>&1 | tail -1
-echo "已归档 周报/归档/$old_date.md，新建 Issue $new_no（$today）。先读 周报/草稿/ 里今天的数据包（可直接贴给 AI 要草稿），编辑 $cur 后：git add -A && git commit -m \"Issue $new_no\" && git push"
+echo "已归档 周报/归档/$old_date.md，新建 Issue $new_no（$today）。先读 周报/草稿/ 里今天的数据包（可直接贴给 AI 要草稿），编辑 $cur 和 周报/当期.en.md（英文另写一稿，不翻译）后：git add -A && git commit -m \"Issue $new_no\" && git push"

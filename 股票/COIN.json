@@ -16,7 +16,8 @@
   "ipo": {
     "price": 250,
     "first_trade": "2021-04-14",
-    "note": "2021-04-14 纳斯达克直接上市，参考价 $250，首日开盘 $381。无传统 IPO 锁定期；\"较发行价\"以参考价计"
+    "note": "2021-04-14 纳斯达克直接上市，参考价 $250，首日开盘 $381。无传统 IPO 锁定期；\"较发行价\"以参考价计",
+    "note_en": "Direct listing on Nasdaq on 2021-04-14 at a $250 reference price; opened at $381. No conventional IPO lock-up; \"vs IPO price\" uses the reference price."
   },
   "shares": {
     "class_a": 223729527,
@@ -26,14 +27,18 @@
     "options_outstanding": 8167446,
     "options_waep": 22.0,
     "note": "A 类 1 票/股，B 类 20 票/股。options_outstanding 为 CEO 一人 60 天内可行权期权（2019 年授予 $18.71 + 2020 年绩效期权 $23.46 已归属部分），全公司期权与 RSU 总量见年报。2026 年 1 月回购授权扩至 40 亿美元，截至 Q3 末已用 20 亿、回购 10,169,729 股；Q3 单季仅回购 3.8 万股，回购基本暂停",
-    "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/R1.htm"
+    "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/R1.htm",
+    "as_of_en": "2026-10-22 (Q3 10-Q cover)",
+    "note_en": "Class A has one vote a share, Class B twenty. The options figure is the CEO's own options exercisable within 60 days (the 2019 grant at $18.71 plus the vested part of the 2020 performance award at $23.46); company-wide options and RSUs are in the 10-K. The buyback authorisation was raised to $4bn in January 2026; $2bn was used through Q3 to retire 10,169,729 shares, but only 38k shares were bought in Q3 itself, so the programme is effectively paused."
   },
   "control": "CEO Brian Armstrong 持有 B 类 25,639,618 股（62.5%）加独立受托人信托 9,865,967 股（24.0%），合计约 68.5% 总投票权（代理书口径 49.6% + 18.9%）；全体董事高管合计 60.4%（不含信托）。Coinbase 是纳斯达克规则下的\"受控公司\"。联合创始人 Fred Ehrsam 持 B 类 5,511,848 股（10.6% 投票权）。来源：2026-04-24 DEF 14A，截至 2026-03-31。",
   "lockup": {
     "source": "无 IPO 锁定期（2021 年直接上市）；供应变化见下方说明",
     "cohorts": [],
     "schedule": [],
-    "schedule_note": "2021 年直接上市，无 IPO 锁定期。当前股份供应变化来自三处：回购（减少）、股权激励归属（每季 2/20、5/20、8/20、11/20 集中归属，伴随 F 类代扣）、以及 CEO 2020 年绩效期权行权（已归属未行权 561 万股，行权后须持有一年）"
+    "schedule_note": "2021 年直接上市，无 IPO 锁定期。当前股份供应变化来自三处：回购（减少）、股权激励归属（每季 2/20、5/20、8/20、11/20 集中归属，伴随 F 类代扣）、以及 CEO 2020 年绩效期权行权（已归属未行权 561 万股，行权后须持有一年）",
+    "source_en": "No IPO lock-up (direct listing, 2021); supply changes are described below",
+    "schedule_note_en": "A 2021 direct listing with no IPO lock-up. Share supply now moves for three reasons: buybacks (fewer shares), equity awards vesting (clustered on 2/20, 5/20, 8/20 and 11/20 each quarter, with F-code tax withholding), and the CEO's 2020 performance options (5.61m vested and unexercised; shares must be held for a year after exercise)."
   },
   "insiders": [
     {
@@ -44,7 +49,9 @@
       "price": 107.44,
       "after": 857,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000185143226000004/xslF345X06/form4-11252026_041104.xml",
-      "note": "11-20 归属 6,409 股、代扣 3,473 股后卖出"
+      "note": "11-20 归属 6,409 股、代扣 3,473 股后卖出",
+      "who_en": "Jennifer Jones (CAO, retirement announced)",
+      "note_en": "Sold after 6,409 shares vested and 3,473 were withheld for tax on 11-20"
     },
     {
       "date": "2026-11-20",
@@ -54,7 +61,9 @@
       "price": 108.87,
       "after": 586500,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000185165826000005/xslF345X06/form4-11242026_041106.xml",
-      "note": "同日 4 批 RSU 归属 36,375 股；另持信托/LLC 130,452 股"
+      "note": "同日 4 批 RSU 归属 36,375 股；另持信托/LLC 130,452 股",
+      "who_en": "Emilie Choi (President and COO)",
+      "note_en": "Four RSU tranches vested the same day, 36,375 shares; another 130,452 held via trusts and an LLC"
     },
     {
       "date": "2026-11-20",
@@ -64,7 +73,9 @@
       "price": 108.87,
       "after": 353853,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000166871126000004/xslF345X06/form4-11242026_041109.xml",
-      "note": "同日 RSU 归属 16,816 股"
+      "note": "同日 RSU 归属 16,816 股",
+      "who_en": "Alesia Haas (CFO)",
+      "note_en": "16,816 RSUs vested the same day"
     },
     {
       "date": "2026-10-02",
@@ -74,7 +85,9 @@
       "price": 198.0,
       "after": 1108972,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000116007726000010/xslF345X06/form4-10052026_091019.xml",
-      "note": "计划每月卖 13,676 + 6,838 股（9/8、9/21、10/1、10/2 均按此节奏）"
+      "note": "计划每月卖 13,676 + 6,838 股（9/8、9/21、10/1、10/2 均按此节奏）",
+      "who_en": "Marc Andreessen (director, LAMA Community Trust)",
+      "note_en": "The plan sells 13,676 + 6,838 shares a month (9/8, 9/21, 10/1 and 10/2 all follow this pattern)"
     },
     {
       "date": "2026-10-01",
@@ -84,7 +97,8 @@
       "price": 186.18,
       "after": 1115810,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000116007726000010/xslF345X06/form4-10052026_091019.xml",
-      "note": ""
+      "note": "",
+      "who_en": "Marc Andreessen (director)"
     },
     {
       "date": "2026-09-21",
@@ -94,7 +108,9 @@
       "price": 205.1,
       "after": 345376,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000109/xslF345X06/wk-form4_1790194735.xml",
-      "note": "四档 $203.67–$207.11 加权，约 800 万美元；为 2026 年高管最大一笔卖出"
+      "note": "四档 $203.67–$207.11 加权，约 800 万美元；为 2026 年高管最大一笔卖出",
+      "who_en": "Alesia Haas (CFO)",
+      "note_en": "Four bands, $203.67–$207.11, weighted; about $8m, the largest executive sale of 2026"
     },
     {
       "date": "2026-09-21",
@@ -104,7 +120,8 @@
       "price": 205.05,
       "after": 1129486,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000108/xslF345X06/wk-form4_1790194716.xml",
-      "note": ""
+      "note": "",
+      "who_en": "Marc Andreessen (director)"
     },
     {
       "date": "2026-09-08",
@@ -114,7 +131,8 @@
       "price": 181.14,
       "after": 1136324,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000107/xslF345X06/wk-form4_1789071473.xml",
-      "note": ""
+      "note": "",
+      "who_en": "Marc Andreessen (director)"
     },
     {
       "date": "2026-09-01",
@@ -124,7 +142,9 @@
       "price": 178.9,
       "after": 0,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000106/xslF345X06/wk-form4_1788471072.xml",
-      "note": "2012 Delaware Trust 清仓；本人与配偶仍直接持有 184,973 股"
+      "note": "2012 Delaware Trust 清仓；本人与配偶仍直接持有 184,973 股",
+      "who_en": "Fred Wilson (director, family trust)",
+      "note_en": "The 2012 Delaware Trust sold out; he and his spouse still hold 184,973 shares directly"
     },
     {
       "date": "2026-08-24",
@@ -134,7 +154,8 @@
       "price": 188.75,
       "after": 0,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000099/xslF345X06/wk-form4_1787775437.xml",
-      "note": ""
+      "note": "",
+      "who_en": "Jennifer Jones (CAO)"
     },
     {
       "date": "2026-08-20",
@@ -144,7 +165,9 @@
       "price": 160.2,
       "after": 568122,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000096/xslF345X06/wk-form4_1787603694.xml",
-      "note": "8-15 新获 67,353 股 RSU（两年归属）"
+      "note": "8-15 新获 67,353 股 RSU（两年归属）",
+      "who_en": "Emilie Choi (President and COO)",
+      "note_en": "Granted 67,353 RSUs on 8-15 (two-year vesting)"
     },
     {
       "date": "2026-08-20",
@@ -154,7 +177,8 @@
       "price": 160.2,
       "after": 384406,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000093/xslF345X06/wk-form4_1787603376.xml",
-      "note": ""
+      "note": "",
+      "who_en": "Alesia Haas (CFO)"
     },
     {
       "date": "2026-08-03",
@@ -164,7 +188,9 @@
       "price": 144.31,
       "after": 10000,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000090/xslF345X06/wk-form4_1785961036.xml",
-      "note": "信托 10,000 股 $142–152；USV 2024 基金 25,068 股为多位股东的大宗交易，不在计划内"
+      "note": "信托 10,000 股 $142–152；USV 2024 基金 25,068 股为多位股东的大宗交易，不在计划内",
+      "who_en": "Fred Wilson (director, trust + USV funds)",
+      "note_en": "Trust: 10,000 shares at $142–152. The USV 2024 funds' 25,068 shares were a block trade for several holders, outside the plan"
     },
     {
       "date": "2025-11-26",
@@ -174,7 +200,9 @@
       "price": null,
       "after": null,
       "src": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000045/coin-20260424.htm",
-      "note": "代理书披露 2025-11-10 与 11-26 两笔 10b5-1 卖出的 Form 4 迟报；2025 年行权 160,000 股、变现 3,913 万美元。2026 年至 12-23 无 Armstrong Form 4"
+      "note": "代理书披露 2025-11-10 与 11-26 两笔 10b5-1 卖出的 Form 4 迟报；2025 年行权 160,000 股、变现 3,913 万美元。2026 年至 12-23 无 Armstrong Form 4",
+      "who_en": "Brian Armstrong (CEO)",
+      "note_en": "The proxy discloses late Form 4s for 10b5-1 sales on 2025-11-10 and 11-26; in 2025 he exercised 160,000 options for $39.13m. No Armstrong Form 4 in 2026 through 12-23"
     }
   ],
   "insiders_note": "公司政策要求高管所有公开市场买卖必须通过 10b5-1 计划。2026-09-24 至 12-23 窗口：S 类合计 22,593 股（约 412 万美元，全部按计划），F 类代扣 29,849 股，无期权行权、无 P 类买入。",
@@ -183,67 +211,78 @@
       "date": "2026-11-30",
       "form": "8-K",
       "desc": "Item 5.02：任命 Saqib Baig（前 Peloton CAO）为首席会计官，基薪 51.5 万、签约奖 27 万、首批 RSU 379 万美元",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000125/coin-20261130.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000125/coin-20261130.htm",
+      "desc_en": "Item 5.02: Saqib Baig (ex-Peloton CAO) appointed Chief Accounting Officer; $515k salary, $270k signing bonus, $3.79m initial RSUs"
     },
     {
       "date": "2026-10-29",
       "form": "10-Q",
       "desc": "2026 Q3 季报：收入 12.16 亿、净利 7.19 亿（含 7.15 亿加密资产投资收益）；A 类 223,729,527 / B 类 41,033,891 股",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm",
+      "desc_en": "Q3 2026 10-Q: revenue $1.216bn, net income $719m (including a $715m gain on crypto investments); 223,729,527 Class A / 41,033,891 Class B shares"
     },
     {
       "date": "2026-10-29",
       "form": "8-K + Ex.99.1",
       "desc": "Q3 业绩演示（42 页）：调整后 EBITDA 3.33 亿、预测市场年化收入 2 亿+、Q4 展望",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000121/q326earningsdeck_vsec.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000121/q326earningsdeck_vsec.htm",
+      "desc_en": "Q3 earnings deck (42 slides): adjusted EBITDA $333m, prediction markets at $200m+ annualised revenue, Q4 outlook"
     },
     {
       "date": "2026-10-02",
       "form": "8-K",
       "desc": "Item 5.02：CAO Jennifer Jones 宣布退休",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000113/coin-20260929.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000113/coin-20260929.htm",
+      "desc_en": "Item 5.02: CAO Jennifer Jones announces retirement"
     },
     {
       "date": "2026-09-02",
       "form": "8-K",
       "desc": "Item 5.02：董事会扩至 10 人，任命 Anthony Armstrong 为董事（审计委员会）",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000101/coin-20260901.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000101/coin-20260901.htm",
+      "desc_en": "Item 5.02: board expanded to ten; Anthony Armstrong appointed director (audit committee)"
     },
     {
       "date": "2026-07-30",
       "form": "10-Q",
       "desc": "2026 Q2 季报：收入 12.2 亿、净亏 3.59 亿；偿还 13 亿 2026 年可转债",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000088/coin-20260630.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000088/coin-20260630.htm",
+      "desc_en": "Q2 2026 10-Q: revenue $1.22bn, net loss $359m; $1.3bn 2026 convertible notes repaid"
     },
     {
       "date": "2026-07-23",
       "form": "8-K",
       "desc": "Item 5.02：首席人事官 Lawrence Brock 离任（8-17 生效）",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000080/coin-20260722.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000080/coin-20260722.htm",
+      "desc_en": "Item 5.02: Chief People Officer Lawrence Brock steps down (effective 8-17)"
     },
     {
       "date": "2026-07-09",
       "form": "8-K",
       "desc": "Item 5.02：首席法务官 Paul Grewal 离任（7-31 生效），Molly Abraham 接任总法律顾问",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000119312526299667/d74758d8k.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000119312526299667/d74758d8k.htm",
+      "desc_en": "Item 5.02: Chief Legal Officer Paul Grewal steps down (effective 7-31); Molly Abraham becomes General Counsel"
     },
     {
       "date": "2026-06-18",
       "form": "8-K",
       "desc": "Item 5.07：股东大会结果，9 位董事全部当选，Gokul Rajaram 反对票最多（3,540 万）；无薪酬投票、无股东提案",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000075/coin-20260616.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000075/coin-20260616.htm",
+      "desc_en": "Item 5.07: annual meeting results; all nine directors elected, Gokul Rajaram drew the most withheld votes (35.4m); no say-on-pay, no shareholder proposals"
     },
     {
       "date": "2026-04-24",
       "form": "DEF 14A",
       "desc": "代理书：持股表、CEO 2025 总薪酬 971 万（其中安保 764 万）、CEO 薪酬比 45:1",
-      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000045/coin-20260424.htm"
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000045/coin-20260424.htm",
+      "desc_en": "Proxy statement: ownership table, CEO 2025 pay $9.71m (of which $7.64m security), CEO pay ratio 45:1"
     },
     {
       "date": "2026-02-12",
       "form": "10-K",
       "desc": "2025 年报：收入 71.8 亿、净利 12.6 亿",
-      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001679788&type=10-K&dateb=&owner=include&count=10"
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001679788&type=10-K&dateb=&owner=include&count=10",
+      "desc_en": "FY2025 10-K: revenue $7.18bn, net income $1.26bn"
     }
   ],
   "events": [
@@ -251,31 +290,41 @@
       "date": "2027-02-11",
       "what": "2026 年报与 Q4 业绩（预计）",
       "status": "预计",
-      "why": "2025 年报于 2026-02-12 发布、Q3 季报 10-29；Q4 展望：交易收入 10 月前 25 天约 1.65 亿，订阅与服务 5.5–6.3 亿"
+      "why": "2025 年报于 2026-02-12 发布、Q3 季报 10-29；Q4 展望：交易收入 10 月前 25 天约 1.65 亿，订阅与服务 5.5–6.3 亿",
+      "what_en": "FY2026 annual report and Q4 results (est.)",
+      "why_en": "The 2025 10-K came 2026-02-12 and the Q3 10-Q 10-29. Q4 outlook: transaction revenue about $165m in the first 25 days of October, subscription and services $550–630m"
     },
     {
       "date": "2027-02-20",
       "what": "季度 RSU 集中归属日（2/20）",
       "status": "已披露",
-      "why": "COO/CFO/CAO 等每季 2/20、5/20、8/20、11/20 归属，伴随 F 类代扣与 10b5-1 卖出；新 CAO 首批 RSU 从此日起归属"
+      "why": "COO/CFO/CAO 等每季 2/20、5/20、8/20、11/20 归属，伴随 F 类代扣与 10b5-1 卖出；新 CAO 首批 RSU 从此日起归属",
+      "what_en": "Quarterly RSU vesting date (2/20)",
+      "why_en": "The COO, CFO, CAO and others vest on 2/20, 5/20, 8/20 and 11/20 each quarter, followed by F-code withholding and 10b5-1 sales; the new CAO's first RSUs start vesting on this date"
     },
     {
       "date": "2026-12-31",
       "what": "Coinbase Pro 重启（Q4）：现货、期货、永续、期权、股票统一账户",
       "status": "公司指引",
-      "why": "Q3 演示披露；INTX/Deribit 整合已于 10 月完成，公司提示整合期成交量\"短期波动\""
+      "why": "Q3 演示披露；INTX/Deribit 整合已于 10 月完成，公司提示整合期成交量\"短期波动\"",
+      "what_en": "Coinbase Pro relaunch (Q4): spot, futures, perpetuals, options and equities in one account",
+      "why_en": "Disclosed in the Q3 deck; the INTX/Deribit integration finished in October and the company flagged \"some near-term volatility in volumes\""
     },
     {
       "date": "2027-04-30",
       "what": "2027 年度股东大会代理书（预计）",
       "status": "预计",
-      "why": "2026 年为 4-24 发布、6-16 开会；关注 CEO 持股与 10b5-1 计划披露"
+      "why": "2026 年为 4-24 发布、6-16 开会；关注 CEO 持股与 10b5-1 计划披露",
+      "what_en": "2027 proxy statement (est.)",
+      "why_en": "In 2026 it came on 4-24 with the meeting on 6-16; watch the CEO's holdings and any 10b5-1 disclosure"
     },
     {
       "date": "2027-05-20",
       "what": "季度 RSU 集中归属日（5/20）",
       "status": "已披露",
-      "why": ""
+      "why": "",
+      "what_en": "Quarterly RSU vesting date (5/20)",
+      "why_en": ""
     }
   ],
   "financials": {
@@ -379,12 +428,40 @@
       "其他订阅服务": 109035000,
       "公司利息及其他": 55120000
     },
-    "note": "2025Q4 为年报减前三季推算。Q3 2026 净利 7.19 亿里 7.15 亿是持有加密资产的公允价值收益，经营利润只有 6,200 万；调整后 EBITDA 3.33 亿。消费者交易收入同比腰斩（8.44 亿→4.50 亿），稳定币收入 3.07 亿已接近消费者交易收入，占净收入 49% 的订阅与服务成为主要支柱。单一对手方（Circle/USDC 分成）占总收入 27%。平台 USDC 均值 220 亿（历史新高），约占 USDC 总量 30%。预测市场年化收入 2 亿+。"
+    "note": "2025Q4 为年报减前三季推算。Q3 2026 净利 7.19 亿里 7.15 亿是持有加密资产的公允价值收益，经营利润只有 6,200 万；调整后 EBITDA 3.33 亿。消费者交易收入同比腰斩（8.44 亿→4.50 亿），稳定币收入 3.07 亿已接近消费者交易收入，占净收入 49% 的订阅与服务成为主要支柱。单一对手方（Circle/USDC 分成）占总收入 27%。平台 USDC 均值 220 亿（历史新高），约占 USDC 总量 30%。预测市场年化收入 2 亿+。",
+    "debt_note_en": "Long-term debt $5.95bn (2029/2030/2032 convertibles plus two series of senior notes); the $1.3bn 0.5% convertible due June 2026 was repaid in cash. Also holds $2.22bn of crypto investments and $0.87bn of strategic investments.",
+    "note_en": "2025Q4 is the annual figure less the first three quarters. Of Q3 2026's $719m net income, $715m was the fair-value gain on crypto the company holds; operating income was only $62m, adjusted EBITDA $333m. Consumer transaction revenue halved year on year ($844m → $450m). Stablecoin revenue of $307m is now close to consumer trading revenue, and subscription and services make up 49% of net revenue. One counterparty (the Circle/USDC share) is 27% of total revenue. Average USDC on platform hit a record $22bn, about 30% of all USDC. Prediction markets run at $200m+ annualised.",
+    "revenue_mix_2026q3_en": {
+      "Consumer trading": 450112000,
+      "Institutional trading": 91650000,
+      "Other transaction": 48462000,
+      "Stablecoin revenue": 306905000,
+      "Blockchain rewards": 85738000,
+      "Interest and finance fees": 68560000,
+      "Other subscription and services": 109035000,
+      "Corporate interest and other": 55120000
+    }
   },
   "competitors_watch": [
     "Brief Equity",
     "StockTitan /sec-filings/COIN",
     "富途牛牛 COIN",
     "Robinhood HOOD（同赛道对标）"
+  ],
+  "name_short_en": "Coinbase",
+  "sector_en": "Crypto exchange / stablecoins / derivatives / prediction markets",
+  "tags_en": [
+    "Crypto",
+    "USDC",
+    "Direct listing 2021",
+    "Controlled company"
+  ],
+  "control_en": "CEO Brian Armstrong holds 25,639,618 Class B shares (62.5%) plus 9,865,967 in trusts with an independent trustee (24.0%), about 68.5% of total voting power (the proxy shows 49.6% + 18.9%). All directors and officers together hold 60.4% excluding the trusts. Coinbase is a \"controlled company\" under Nasdaq rules. Co-founder Fred Ehrsam holds 5,511,848 Class B (10.6% of votes). Source: DEF 14A of 2026-04-24, as of 2026-03-31.",
+  "insiders_note_en": "Company policy requires every open-market trade by an executive to go through a 10b5-1 plan. Window 2026-09-24 to 12-23: S-code sales 22,593 shares (about $4.1m, all under plans), F-code withholding 29,849 shares, no option exercises and no P-code buys.",
+  "competitors_watch_en": [
+    "Brief Equity",
+    "StockTitan /sec-filings/COIN",
+    "Futubull COIN",
+    "Robinhood HOOD (closest listed peer)"
   ]
 }

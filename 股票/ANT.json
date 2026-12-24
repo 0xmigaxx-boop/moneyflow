@@ -1,70 +1,418 @@
 {
-  "ticker": "ANT", "name": "Anthropic, PBC", "name_zh": "Anthropic", "exchange": "Nasdaq Global Select", "cik": "0002130357", "fye": "12-31", "sector": "AI 模型与平台", "tags": ["AI", "新上市", "公益公司 PBC"],
+  "ticker": "ANT",
+  "name": "Anthropic, PBC",
+  "name_zh": "Anthropic",
+  "exchange": "Nasdaq Global Select",
+  "cik": "0002130357",
+  "fye": "12-31",
+  "sector": "AI 模型与平台",
+  "tags": [
+    "AI",
+    "新上市",
+    "公益公司 PBC"
+  ],
   "updated": "2026-12-22",
-  "ipo": { "price": 83, "pricing_date": "2026-11-18", "first_trade": "2026-11-19", "close_date": "2026-11-20",
-    "shares_company": 1103351354, "shares_selling": 23648646, "greenshoe": 147000000, "greenshoe_exercised": true,
-    "private_placement": { "class": "Class N（无投票权）", "shares": 313253007, "usd": 26.0e9, "buyers": ["AMD", "Broadcom", "Google", "Micron", "Microsoft", "NVIDIA", "TSMC"], "lockup": "不受承销商锁定协议约束" },
-    "gross_proceeds_usd": 119.5e9, "day1_open": 111.5, "day1_close": 97.17,
-    "sources": ["https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm", "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm"] },
-  "shares": { "class_a_post_ipo_est": 7731068561, "class_n_est": 5620582459, "total_common_est": 13.35e9, "fully_diluted_est": 18.28e9,
-    "options_outstanding": 1762848437, "options_waep": 2.91, "rsu_outstanding": 1170861147, "plan_2026_reserve": 2388034546, "espp_reserve": 128038713,
+  "ipo": {
+    "price": 83,
+    "pricing_date": "2026-11-18",
+    "first_trade": "2026-11-19",
+    "close_date": "2026-11-20",
+    "shares_company": 1103351354,
+    "shares_selling": 23648646,
+    "greenshoe": 147000000,
+    "greenshoe_exercised": true,
+    "private_placement": {
+      "class": "Class N（无投票权）",
+      "shares": 313253007,
+      "usd": 26000000000.0,
+      "buyers": [
+        "AMD",
+        "Broadcom",
+        "Google",
+        "Micron",
+        "Microsoft",
+        "NVIDIA",
+        "TSMC"
+      ],
+      "lockup": "不受承销商锁定协议约束",
+      "class_en": "Class N (non-voting)",
+      "lockup_en": "Not covered by the underwriter lock-up"
+    },
+    "gross_proceeds_usd": 119500000000.0,
+    "day1_open": 111.5,
+    "day1_close": 97.17,
+    "sources": [
+      "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm",
+      "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm"
+    ]
+  },
+  "shares": {
+    "class_a_post_ipo_est": 7731068561,
+    "class_n_est": 5620582459,
+    "total_common_est": 13350000000.0,
+    "fully_diluted_est": 18280000000.0,
+    "options_outstanding": 1762848437,
+    "options_waep": 2.91,
+    "rsu_outstanding": 1170861147,
+    "plan_2026_reserve": 2388034546,
+    "espp_reserve": 128038713,
     "notes_convertible_class_n": 1563617444,
     "note": "A 类估算 = S-8 再发售招股书 7,584,068,561（假设不行使超额配售）+ 147,000,000；总股本与完全稀释为 Tokenomist 口径，待 424B4 核对",
-    "sources": ["https://www.sec.gov/Archives/edgar/data/2130357/000162828026074934/anthropicpbc-sx8resale.htm", "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/s8-exfilingfees3.htm"] },
+    "sources": [
+      "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074934/anthropicpbc-sx8resale.htm",
+      "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/s8-exfilingfees3.htm"
+    ],
+    "note_en": "Class A estimate = 7,584,068,561 in the S-8 resale prospectus (assumes no greenshoe) + 147,000,000 greenshoe. Total and fully diluted counts follow Tokenomist and await a check against the 424B4."
+  },
   "control": "一股 F 类由 Anthropic Founders, LLC 持有，占 50.1% 投票权；一股 T 类归长期利益信托；N 类无投票权，可 1:1 转 A 类后出售",
   "lockup": {
     "source": "承销协议附件 II 锁定协议范本（S-1/A No.3 Ex.1.1），百分比为“最多可转让”上限；各类持有人规模未披露",
     "source_url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074338/exhibit11-sx1a3.htm",
     "cohorts": [
-      { "name": "非创始人董事、高管、现任及前员工、顾问", "base": "FY2027 Q1 财报后第 2 个交易日 或 第 180 天（孰早）", "early": "上市首日起 10%；FY2026 年报后第 2 个交易日再 35%" },
-      { "name": "持股 ≤0.5% 的投资人、战略方、DAF", "base": "同上", "early": "第 27、48 天各 6%；第 62、76 天各 7%；年报后 12.5%；年报后第 13、27、41、55、69 天各 9.5%" },
-      { "name": "持股 >0.5% 的投资人、战略方", "base": "FY2027 Q3 财报后第 2 个交易日 或 第 365 天（孰早）", "early": "前 180 天内分批共约 14.4%；第 180 天节点 4.2%；Q1 后四批各 5.6%；Q2 财报后 7%；其后五批各 6.3%；第 195 天起可对冲 20%" },
-      { "name": "创始人", "base": "FY2027 Q3 财报后第 2 个交易日 或 第 365 天（孰早）", "early": "第 180 天节点（或 Q1 财报后）起可转让 29%" }
+      {
+        "name": "非创始人董事、高管、现任及前员工、顾问",
+        "base": "FY2027 Q1 财报后第 2 个交易日 或 第 180 天（孰早）",
+        "early": "上市首日起 10%；FY2026 年报后第 2 个交易日再 35%",
+        "name_en": "Non-founder directors, officers, current and former employees, advisors",
+        "base_en": "2nd trading day after FY2027 Q1 results or day 180, whichever is earlier",
+        "early_en": "10% from the first trading day; another 35% on the 2nd trading day after the FY2026 annual report"
+      },
+      {
+        "name": "持股 ≤0.5% 的投资人、战略方、DAF",
+        "base": "同上",
+        "early": "第 27、48 天各 6%；第 62、76 天各 7%；年报后 12.5%；年报后第 13、27、41、55、69 天各 9.5%",
+        "name_en": "Investors, strategics and DAFs holding ≤0.5%",
+        "base_en": "Same as above",
+        "early_en": "6% on days 27 and 48; 7% on days 62 and 76; 12.5% after the annual report; 9.5% on each of days 13, 27, 41, 55 and 69 after it"
+      },
+      {
+        "name": "持股 >0.5% 的投资人、战略方",
+        "base": "FY2027 Q3 财报后第 2 个交易日 或 第 365 天（孰早）",
+        "early": "前 180 天内分批共约 14.4%；第 180 天节点 4.2%；Q1 后四批各 5.6%；Q2 财报后 7%；其后五批各 6.3%；第 195 天起可对冲 20%",
+        "name_en": "Investors and strategics holding >0.5%",
+        "base_en": "2nd trading day after FY2027 Q3 results or day 365, whichever is earlier",
+        "early_en": "About 14.4% in tranches within the first 180 days; 4.2% at day 180; four tranches of 5.6% after Q1; 7% after Q2 results; five further tranches of 6.3%; may hedge 20% from day 195"
+      },
+      {
+        "name": "创始人",
+        "base": "FY2027 Q3 财报后第 2 个交易日 或 第 365 天（孰早）",
+        "early": "第 180 天节点（或 Q1 财报后）起可转让 29%",
+        "name_en": "Founders",
+        "base_en": "2nd trading day after FY2027 Q3 results or day 365, whichever is earlier",
+        "early_en": "29% transferable from day 180 (or after Q1 results)"
+      }
     ],
     "schedule": [
-      { "date": "2026-11-19", "label": "上市首日：员工与高管 10%", "shares_max": 315e6, "status": "已发生", "est": false },
-      { "date": "2026-12-15", "label": "第 27 天：小持有人 6%、大持有人 1.8%", "shares_max": 303e6, "status": "已发生", "est": false },
-      { "date": "2027-01-05", "label": "第 48 天", "shares_max": 303e6, "status": "未来", "est": false },
-      { "date": "2027-01-19", "label": "第 62 天", "shares_max": 353e6, "status": "未来", "est": false },
-      { "date": "2027-02-02", "label": "第 76 天", "shares_max": 353e6, "status": "未来", "est": false },
-      { "date": "2027-02-18", "label": "FY2026 年报后第 2 个交易日：员工 35% + 投资人 12.5%/3.75%", "shares_max": 1.70e9, "status": "未来", "est": true },
-      { "date": "2027-03-01", "label": "年报后 +13 天（此后每两周一批，共五批）", "shares_max": 480e6, "status": "未来", "est": true },
-      { "date": "2027-05-17", "label": "第 180 天：180 天池全部解锁 + 创始人 29% + 大持有人 4.2%", "shares_max": 3.00e9, "status": "未来", "est": false },
-      { "date": "2027-08-17", "label": "FY2027 Q2 财报后：大持有人 7%", "shares_max": 558e6, "status": "未来", "est": true },
-      { "date": "2027-11-18", "label": "第 365 天：创始人与大持有人全部解锁", "shares_max": 1.90e9, "status": "未来", "est": false }
+      {
+        "date": "2026-11-19",
+        "label": "上市首日：员工与高管 10%",
+        "shares_max": 315000000.0,
+        "status": "已发生",
+        "est": false,
+        "label_en": "Day 1: employees and officers 10%"
+      },
+      {
+        "date": "2026-12-15",
+        "label": "第 27 天：小持有人 6%、大持有人 1.8%",
+        "shares_max": 303000000.0,
+        "status": "已发生",
+        "est": false,
+        "label_en": "Day 27: small holders 6%, large holders 1.8%"
+      },
+      {
+        "date": "2027-01-05",
+        "label": "第 48 天",
+        "shares_max": 303000000.0,
+        "status": "未来",
+        "est": false,
+        "label_en": "Day 48"
+      },
+      {
+        "date": "2027-01-19",
+        "label": "第 62 天",
+        "shares_max": 353000000.0,
+        "status": "未来",
+        "est": false,
+        "label_en": "Day 62"
+      },
+      {
+        "date": "2027-02-02",
+        "label": "第 76 天",
+        "shares_max": 353000000.0,
+        "status": "未来",
+        "est": false,
+        "label_en": "Day 76"
+      },
+      {
+        "date": "2027-02-18",
+        "label": "FY2026 年报后第 2 个交易日：员工 35% + 投资人 12.5%/3.75%",
+        "shares_max": 1700000000.0,
+        "status": "未来",
+        "est": true,
+        "label_en": "2nd trading day after the FY2026 annual report: employees 35% + investors 12.5% / 3.75%"
+      },
+      {
+        "date": "2027-03-01",
+        "label": "年报后 +13 天（此后每两周一批，共五批）",
+        "shares_max": 480000000.0,
+        "status": "未来",
+        "est": true,
+        "label_en": "Annual report +13 days (then one tranche every two weeks, five in all)"
+      },
+      {
+        "date": "2027-05-17",
+        "label": "第 180 天：180 天池全部解锁 + 创始人 29% + 大持有人 4.2%",
+        "shares_max": 3000000000.0,
+        "status": "未来",
+        "est": false,
+        "label_en": "Day 180: the whole 180-day pool + founders 29% + large holders 4.2%"
+      },
+      {
+        "date": "2027-08-17",
+        "label": "FY2027 Q2 财报后：大持有人 7%",
+        "shares_max": 558000000.0,
+        "status": "未来",
+        "est": true,
+        "label_en": "After FY2027 Q2 results: large holders 7%"
+      },
+      {
+        "date": "2027-11-18",
+        "label": "第 365 天：创始人与大持有人全部解锁",
+        "shares_max": 1900000000.0,
+        "status": "未来",
+        "est": false,
+        "label_en": "Day 365: founders and large holders fully released"
+      }
     ],
     "schedule_note": "股数为 Tokenomist 依据 424B4 第 317–318、333–335 页估算的上限（“最多”），标 est 的日期依赖财报发布日。Tokenomist 页面本身标注为未验证原型。",
-    "schedule_source": "https://tokenomist.ai/stocks/ant"
+    "schedule_source": "https://tokenomist.ai/stocks/ant",
+    "source_en": "Form lock-up agreement, Annex II to the underwriting agreement (S-1/A No. 3, Ex. 1.1). Percentages are ceilings (\"may transfer up to\"); the size of each holder group is not disclosed.",
+    "schedule_note_en": "Share counts are Tokenomist's ceiling estimates from pages 317–318 and 333–335 of the 424B4 (\"up to\"); dates marked est. depend on when results are published. Tokenomist labels its own page an unverified prototype."
   },
   "insiders": [
-    { "date": "2026-11-19", "who": "Dario Amodei（CEO、联合创始人）", "type": "F 代扣税", "shares": 345011, "price": null, "after": 206163849, "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357" },
-    { "date": "2026-11-20", "who": "Dario Amodei（CEO、联合创始人）", "type": "S 卖出（IPO 售股）", "shares": 3378378, "price": 83, "after": 202785471, "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357" },
-    { "date": "2026-11-20", "who": "Daniela Amodei（总裁、联合创始人）", "type": "S 卖出（IPO 售股）", "shares": 3378378, "price": 83, "after": 220454591, "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357" },
-    { "date": "2026-11-20", "who": "其余五位联合创始人（合计）", "type": "S 卖出（IPO 售股）", "shares": 16891890, "price": 83, "after": null, "src": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm", "note": "7 × 3,378,378 = 23,648,646 = 售股股东总数" },
-    { "date": "2026-11-20", "who": "Christopher Liddell（董事）", "type": "P 买入", "shares": 18072, "price": null, "after": 30622, "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357" },
-    { "date": "2026-11-27", "who": "Krishna Rao（CFO）", "type": "M 行权 @ $1.30", "shares": 830000, "price": 1.30, "after": null, "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml" },
-    { "date": "2026-11-27", "who": "Krishna Rao（CFO）", "type": "S 卖出", "shares": 564000, "price": 90.00, "after": null, "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml" },
-    { "date": "2026-11-27", "who": "Krishna Rao（CFO）", "type": "S 卖出", "shares": 266000, "price": 91.87, "after": 2016100, "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml", "note": "剩余期权 11,130,150 份；上市首日 10% 早释放条款下的首笔高管卖出" }
+    {
+      "date": "2026-11-19",
+      "who": "Dario Amodei（CEO、联合创始人）",
+      "type": "F 代扣税",
+      "shares": 345011,
+      "price": null,
+      "after": 206163849,
+      "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357",
+      "who_en": "Dario Amodei (CEO, co-founder)"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "Dario Amodei（CEO、联合创始人）",
+      "type": "S 卖出（IPO 售股）",
+      "shares": 3378378,
+      "price": 83,
+      "after": 202785471,
+      "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357",
+      "who_en": "Dario Amodei (CEO, co-founder)"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "Daniela Amodei（总裁、联合创始人）",
+      "type": "S 卖出（IPO 售股）",
+      "shares": 3378378,
+      "price": 83,
+      "after": 220454591,
+      "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357",
+      "who_en": "Daniela Amodei (President, co-founder)"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "其余五位联合创始人（合计）",
+      "type": "S 卖出（IPO 售股）",
+      "shares": 16891890,
+      "price": 83,
+      "after": null,
+      "src": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm",
+      "note": "7 × 3,378,378 = 23,648,646 = 售股股东总数",
+      "who_en": "The other five co-founders (combined)",
+      "note_en": "7 × 3,378,378 = 23,648,646, the full selling-shareholder allotment"
+    },
+    {
+      "date": "2026-11-20",
+      "who": "Christopher Liddell（董事）",
+      "type": "P 买入",
+      "shares": 18072,
+      "price": null,
+      "after": 30622,
+      "src": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357",
+      "who_en": "Christopher Liddell (director)"
+    },
+    {
+      "date": "2026-11-27",
+      "who": "Krishna Rao（CFO）",
+      "type": "M 行权 @ $1.30",
+      "shares": 830000,
+      "price": 1.3,
+      "after": null,
+      "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml"
+    },
+    {
+      "date": "2026-11-27",
+      "who": "Krishna Rao（CFO）",
+      "type": "S 卖出",
+      "shares": 564000,
+      "price": 90.0,
+      "after": null,
+      "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml"
+    },
+    {
+      "date": "2026-11-27",
+      "who": "Krishna Rao（CFO）",
+      "type": "S 卖出",
+      "shares": 266000,
+      "price": 91.87,
+      "after": 2016100,
+      "src": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/xslF345X06/form4-12012026_091245.xml",
+      "note": "剩余期权 11,130,150 份；上市首日 10% 早释放条款下的首笔高管卖出",
+      "note_en": "11,130,150 options remain; the first officer sale under the 10% day-one early release"
+    }
   ],
   "filings": [
-    { "date": "2026-12-01", "form": "4", "desc": "CFO Krishna Rao 行权并卖出", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/0002158002-26-000003-index.htm" },
-    { "date": "2026-11-25", "form": "8-K", "desc": "IPO 完成、私募配售、章程与股东协议", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/0001628280-26-075973-index.htm" },
-    { "date": "2026-11-23", "form": "4 ×4", "desc": "Amodei 兄妹、Liddell、Narasimhan", "url": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357" },
-    { "date": "2026-11-19", "form": "424B4", "desc": "最终招股书（14 MB）", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm" },
-    { "date": "2026-11-19", "form": "S-8 ×2", "desc": "员工股权计划登记：期权 17.6 亿、RSU 11.7 亿、新计划 23.9 亿", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/0001628280-26-074931-index.htm" },
-    { "date": "2026-11-18", "form": "FWP", "desc": "定价条款表：$83，9.8 亿股 + 1.47 亿超额", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm" },
-    { "date": "2026-11-17", "form": "S-1/A", "desc": "第三次修订，含承销协议与锁定协议范本", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074338/0001628280-26-074338-index.htm" },
-    { "date": "2026-10-26", "form": "S-1", "desc": "首次公开申报", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/0001628280-26-067168-index.htm" },
-    { "date": "2026-06-01", "form": "DRS", "desc": "首次保密递交", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000213035726000005/0002130357-26-000005-index.htm" }
+    {
+      "date": "2026-12-01",
+      "form": "4",
+      "desc": "CFO Krishna Rao 行权并卖出",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000215800226000003/0002158002-26-000003-index.htm",
+      "desc_en": "CFO Krishna Rao exercises and sells"
+    },
+    {
+      "date": "2026-11-25",
+      "form": "8-K",
+      "desc": "IPO 完成、私募配售、章程与股东协议",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/0001628280-26-075973-index.htm",
+      "desc_en": "IPO closed; private placement; charter and shareholder agreements"
+    },
+    {
+      "date": "2026-11-23",
+      "form": "4 ×4",
+      "desc": "Amodei 兄妹、Liddell、Narasimhan",
+      "url": "https://www.sec.gov/cgi-bin/own-disp?action=getissuer&CIK=0002130357",
+      "desc_en": "The Amodeis, Liddell, Narasimhan"
+    },
+    {
+      "date": "2026-11-19",
+      "form": "424B4",
+      "desc": "最终招股书（14 MB）",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+      "desc_en": "Final prospectus (14 MB)"
+    },
+    {
+      "date": "2026-11-19",
+      "form": "S-8 ×2",
+      "desc": "员工股权计划登记：期权 17.6 亿、RSU 11.7 亿、新计划 23.9 亿",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/0001628280-26-074931-index.htm",
+      "desc_en": "Employee equity plans registered: 1.76bn options, 1.17bn RSUs, 2.39bn new-plan reserve"
+    },
+    {
+      "date": "2026-11-18",
+      "form": "FWP",
+      "desc": "定价条款表：$83，9.8 亿股 + 1.47 亿超额",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074937/anthropicpbc-fwppricing.htm",
+      "desc_en": "Pricing term sheet: $83, 0.98bn shares + 147m greenshoe"
+    },
+    {
+      "date": "2026-11-17",
+      "form": "S-1/A",
+      "desc": "第三次修订，含承销协议与锁定协议范本",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074338/0001628280-26-074338-index.htm",
+      "desc_en": "Third amendment, with the underwriting agreement and form lock-up"
+    },
+    {
+      "date": "2026-10-26",
+      "form": "S-1",
+      "desc": "首次公开申报",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/0001628280-26-067168-index.htm",
+      "desc_en": "First public filing"
+    },
+    {
+      "date": "2026-06-01",
+      "form": "DRS",
+      "desc": "首次保密递交",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000213035726000005/0002130357-26-000005-index.htm",
+      "desc_en": "First confidential submission"
+    }
   ],
   "events": [
-    { "date": "2027-01-05", "what": "解禁第 48 天节点（最多约 3.03 亿股）", "status": "确定", "why": "小持有人第二批 6%、大持有人 1.8%" },
-    { "date": "2027-01-19", "what": "解禁第 62 天节点（最多约 3.53 亿股）", "status": "确定", "why": "" },
-    { "date": "2027-02-02", "what": "解禁第 76 天节点（最多约 3.53 亿股）", "status": "确定", "why": "" },
-    { "date": "2027-02-18", "what": "首份年报 FY2026（预计）→ 两个交易日后最大一批早释放（最多约 17 亿股）", "status": "预计", "why": "员工 35% 与投资人 12.5% 同时触发；日期以公司公告为准" },
-    { "date": "2027-05-17", "what": "第 180 天：180 天池全部解锁 + 创始人 29%", "status": "确定", "why": "最大的单一节点，最多约 30 亿股" },
-    { "date": "2027-11-18", "what": "第 365 天：创始人与 >0.5% 持有人全部解锁", "status": "确定", "why": "" }
+    {
+      "date": "2027-01-05",
+      "what": "解禁第 48 天节点（最多约 3.03 亿股）",
+      "status": "确定",
+      "why": "小持有人第二批 6%、大持有人 1.8%",
+      "what_en": "Lock-up day 48 (up to ~303m shares)",
+      "why_en": "Small holders' second 6%, large holders 1.8%"
+    },
+    {
+      "date": "2027-01-19",
+      "what": "解禁第 62 天节点（最多约 3.53 亿股）",
+      "status": "确定",
+      "why": "",
+      "what_en": "Lock-up day 62 (up to ~353m shares)",
+      "why_en": ""
+    },
+    {
+      "date": "2027-02-02",
+      "what": "解禁第 76 天节点（最多约 3.53 亿股）",
+      "status": "确定",
+      "why": "",
+      "what_en": "Lock-up day 76 (up to ~353m shares)",
+      "why_en": ""
+    },
+    {
+      "date": "2027-02-18",
+      "what": "首份年报 FY2026（预计）→ 两个交易日后最大一批早释放（最多约 17 亿股）",
+      "status": "预计",
+      "why": "员工 35% 与投资人 12.5% 同时触发；日期以公司公告为准",
+      "what_en": "First annual report, FY2026 (est.) → the largest early release two trading days later (up to ~1.7bn shares)",
+      "why_en": "Employees' 35% and investors' 12.5% trigger together; the date follows the company's announcement"
+    },
+    {
+      "date": "2027-05-17",
+      "what": "第 180 天：180 天池全部解锁 + 创始人 29%",
+      "status": "确定",
+      "why": "最大的单一节点，最多约 30 亿股",
+      "what_en": "Day 180: the whole 180-day pool + founders 29%",
+      "why_en": "The single largest release, up to ~3bn shares"
+    },
+    {
+      "date": "2027-11-18",
+      "what": "第 365 天：创始人与 >0.5% 持有人全部解锁",
+      "status": "确定",
+      "why": "",
+      "what_en": "Day 365: founders and >0.5% holders fully released",
+      "why_en": ""
+    }
   ],
-  "financials": { "note": "尚无 10-Q/10-K；以下来自媒体引用招股书，未经一手核对", "revenue_9m_2026_usd": 33.24e9, "revenue_growth": "约 +1200%", "net_loss_9m_2026_usd": -104e9, "run_rate_oct_2026_usd": 81e9, "source": "https://www.cnbc.com/2026/11/19/anthropic-ipo-ant-live-updates.html", "ownership": "招股书披露 Amazon 14.7%、Google 13.7%（CNBC 引用）" },
-  "competitors_watch": ["Tokenomist /stocks/ant（解禁时间表，原型）", "StockTitan（文件与新闻）"]
+  "financials": {
+    "note": "尚无 10-Q/10-K；以下来自媒体引用招股书，未经一手核对",
+    "revenue_9m_2026_usd": 33240000000.0,
+    "revenue_growth": "约 +1200%",
+    "net_loss_9m_2026_usd": -104000000000.0,
+    "run_rate_oct_2026_usd": 81000000000.0,
+    "source": "https://www.cnbc.com/2026/11/19/anthropic-ipo-ant-live-updates.html",
+    "ownership": "招股书披露 Amazon 14.7%、Google 13.7%（CNBC 引用）",
+    "note_en": "No 10-Q or 10-K yet. Figures below are press citations of the prospectus, not yet checked against the primary document.",
+    "revenue_growth_en": "about +1,200%",
+    "ownership_en": "The prospectus discloses Amazon at 14.7% and Google at 13.7% (via CNBC)."
+  },
+  "competitors_watch": [
+    "Tokenomist /stocks/ant（解禁时间表，原型）",
+    "StockTitan（文件与新闻）"
+  ],
+  "name_short_en": "Anthropic",
+  "sector_en": "AI models and platform",
+  "tags_en": [
+    "AI",
+    "New listing",
+    "Public benefit corp"
+  ],
+  "control_en": "One Class F share, held by Anthropic Founders, LLC, carries 50.1% of the votes. One Class T share belongs to the Long-Term Benefit Trust. Class N has no vote and converts 1:1 into Class A for sale.",
+  "competitors_watch_en": [
+    "Tokenomist /stocks/ant (unlock schedule, prototype)",
+    "StockTitan (filings and news)"
+  ]
 }

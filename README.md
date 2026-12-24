@@ -16,6 +16,16 @@
 每只股票两份文件：`股票/<代码>.json` 是经核对的事实（IPO、股本、锁定协议、解禁时间表、内部人交易、文件、事件、财务，每条带来源），`股票/<代码>.md` 是研究与判断（一句话、三个争议、条件、来源清单、视频）。`scripts/stocks/fetch.mjs` 用 Alpha Vantage（`ALPHAVANTAGE_API_KEY`）抓日线价格、概览、内部人交易，用 Finnhub（可选）抓文件、财报日、新闻，`scripts/stocks/build.mjs` 生成 `site/stocks/<代码>/`。
 SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话里的美国通道读取后手工录入 JSON；自动增量靠 Finnhub。新增一只股票：复制 ANT.json / ANT.md 改内容即可。
 
+## 双语（中文 / English）
+
+- 页面右上角有「EN / 中文」切换，选择记在浏览器里；第一次访问按浏览器语言自动跳转（非中文浏览器默认看英文版）。
+- 中文页在根目录，英文页在 `/en/` 下，目录结构镜像（`/en/index.html`、`/en/stocks/coin/`、`/en/card.png`）。
+- 三层文字分开处理：
+  1. 页面骨架（标题、表头、说明）走 `scripts/i18n.mjs` 词典，中文是键，英文按英文读者习惯另写；单位自动换算（亿美元→$bn，ETF 日流→$m，吨→t，张→contracts）。
+  2. 作者判断：`周报/当期.md`（中文）与 `周报/当期.en.md`（英文，段落名 Conclusion / Call / Conditions / Calendar / Review / Notes）。两种语言各写一稿，**不互译**；英文文件缺失时英文页回退中文并标注。个股同理：`股票/<T>.md` 与 `股票/<T>.en.md`（One line / Three debates / Conditions / Sources / Videos and research）。
+  3. 数据文件里的描述：`股票/<T>.json` 的字段加 `_en` 后缀（`desc_en`、`what_en`、`who_en`、`note_en`、`control_en`、`tags_en` 等），缺失时回退中文。内部人类型与状态等公式化短语由脚本自动换。
+- 检查英文页是否还有漏网中文：`grep -o '[一-龥]' site/en/index.html | wc -l`。
+
 ## 页面结构
 页首：一句话结论 → 四盏灯（规则写死）→ 下周日历 → 历史相似周。然后五个数据板块按来源类型打标签：传统（美联储、财政部、美债、CFTC）、现代（ETF、Coin Metrics、美元指数）、另类（Polymarket、Kalshi、恐惧贪婪）、Web3（稳定币、DeFi）。最后是判断、条件、复盘、记分板、往期。
 
