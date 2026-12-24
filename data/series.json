@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T03:58:15.413Z",
+ "generated": "2026-12-24T05:00:34.164Z",
  "series": {
   "tga": {
    "name_zh": "财政部一般账户 TGA",
@@ -33259,7 +33259,7 @@
     },
     {
      "date": "2026-12-24",
-     "value": 2782.09
+     "value": 2781.91
     }
    ]
   },
@@ -195078,11 +195078,11 @@
     },
     {
      "date": "2026-12-23",
-     "value": 596.58
+     "value": 596.57
     },
     {
      "date": "2026-12-24",
-     "value": 596.22
+     "value": 595.58
     }
    ]
   },
@@ -213775,25 +213775,25 @@
      },
      {
       "label": "本月触及 $50,000",
-      "prob": 0.435,
+      "prob": 0.445,
       "key": "poly_btc_up_50000",
       "prev": null
      },
      {
       "label": "本月跌到 $42,500",
-      "prob": 0.2455,
+      "prob": 0.2355,
       "key": "poly_btc_dn_42500",
       "prev": null
      },
      {
       "label": "本月跌到 $40,000",
-      "prob": 0.1165,
+      "prob": 0.102,
       "key": "poly_btc_dn_40000",
       "prev": null
      },
      {
       "label": "本月跌到 $37,500",
-      "prob": 0.0585,
+      "prob": 0.0545,
       "key": "poly_btc_dn_37500",
       "prev": null
      }
@@ -213808,7 +213808,7 @@
     "rows": [
      {
       "label": "月底前跌到 $3,500",
-      "prob": 0.31,
+      "prob": 0.255,
       "key": "poly_gold_dn_3500",
       "prev": null
      }
@@ -213879,7 +213879,7 @@
   "url": "https://polymarket.com"
  },
  "stable_mix": {
-  "total_yi": 2802,
+  "total_yi": 2801,
   "top": [
    {
     "sym": "USDT",
@@ -213888,7 +213888,7 @@
    },
    {
     "sym": "USDC",
-    "yi": 687,
+    "yi": 686,
     "share": 24.5
    },
    {
