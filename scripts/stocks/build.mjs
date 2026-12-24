@@ -1,7 +1,7 @@
 // 个股页：股票/<T>.json（结构化事实，手工核对）+ 股票/<T>.md 与 <T>.en.md（研究与判断，两种语言各写一稿）+ data/stocks/<T>.json（自动：价格、Alpha Vantage、Finnhub）
 // → site/stocks/<t>/index.html（中文）与 site/en/stocks/<t>/index.html（English），以及两套 stocks/index.html
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { makeI18n } from '../i18n.mjs';
+import { makeI18n } from '../i18n.mjs'; import { CHROME_CSS, chromeHtml, langScript as mkLangScript, spyScript } from '../chrome.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=(v,d=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -19,9 +19,9 @@ const CSS=`<style>
 :root{--bg:#f6f5f1;--surface:#fffefb;--ink:#141412;--ink2:#4d4b45;--muted:#8a877e;--grid:#e4e2da;--axis:#c9c6ba;--s1:#2a78d6;--s2:#eb6834;--up:#1a7a2e;--down:#b42318;--border:#e4e2da;--chip:#e9eef5;--chip-ink:#2d4a6b;--warn:#9a6b00}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0d;--surface:#191917;--ink:#f3f2ee;--ink2:#c3c2b7;--muted:#8a877e;--grid:#2a2a27;--axis:#3a3a36;--s1:#3987e5;--s2:#d95926;--up:#3fbf5a;--down:#ef7b6f;--border:#2a2a27;--chip:#1d2733;--chip-ink:#9db7d6;--warn:#e0a82e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1040px;margin:0 auto;padding:0 20px 80px}
-header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}header.top .in{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:17px;text-decoration:none;color:var(--ink)}.brand small{font-weight:500;color:var(--muted);margin-left:8px;font-size:12px}nav a{color:var(--ink2);text-decoration:none;font-size:13px;margin-right:14px;white-space:nowrap}
+${CHROME_CSS}
+h2{scroll-margin-top:64px}
+@media(max-width:640px){section.card{overflow-x:auto}}
 .hero{padding:36px 0 8px}.hero h1{font-size:34px;margin:0;letter-spacing:-.01em}.hero h1 .t{color:var(--muted);font-weight:500;font-size:20px;margin-left:10px}.hero .sub{color:var(--muted);font-size:13px;margin:6px 0 0}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--chip-ink);margin-right:6px;vertical-align:middle}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}@media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px}.kpi .k{font-size:12px;color:var(--muted)}.kpi .v{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:2px}.kpi .s{font-size:12px;color:var(--ink2)}
@@ -38,7 +38,6 @@ figure.chart{margin:6px 0 0;position:relative}.grid{stroke:var(--grid)}.ax{fill:
 .tl{list-style:none;padding:0;margin:0}.tl li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--grid)}.tl li:last-child{border:0}.tl .d{color:var(--ink2);font-weight:600;white-space:nowrap}.tl .w{font-size:12.5px;color:var(--muted)}
 footer{margin-top:56px;font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border);padding-top:18px}footer a{color:var(--muted)}
 .list a{color:var(--ink);text-decoration:none}.list a:hover{text-decoration:underline}
-nav a.lang{margin-left:auto;margin-right:0;border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-weight:700;color:var(--ink)}
 </style>`;
 
 function priceChart(px, markers, I){
@@ -96,11 +95,10 @@ function render(tk, L){
   const ipo=J.ipo||{};
   const up = en ? '../../../' : '../../'; // to site root
   const langHref = en ? `${up}stocks/${tk.toLowerCase()}/index.html` : `${up}en/stocks/${tk.toLowerCase()}/index.html`;
-  const langLink = `<a class="lang" href="${langHref}" onclick="try{localStorage.setItem('lang','${en?'zh':'en'}')}catch(e){}">${en?'中文':'EN'}</a>`;
-  const langScript = `<script>(function(){try{var p=localStorage.getItem('lang');var L=document.documentElement.lang;var want=p||(((navigator.language||'').toLowerCase().indexOf('zh')===0)?'zh':'en');if(want!==L){location.replace(${JSON.stringify(langHref)}+location.hash);}}catch(e){}})();</script>`;
-  const brand = `<a class="brand" href="../../index.html">${t('资金流周报')}<small>${en?'资金流周报':'Money Flow Weekly'}</small></a>`;
+  const langScript = mkLangScript(langHref);
+  const CH=chromeHtml({L, sections:[{id:'supply',no:'01',label:t('股份供应')},{id:'insiders',no:'02',label:t('内部人')},{id:'events',no:'03',label:t('事件')},{id:'filings',no:'04',label:t('文件')},{id:'thesis',no:'05',label:t('研究')}], tabs:{weeklyHref:'../../index.html', stocksHref:'../index.html', active:'stocks'}, crumb:`<a href="../index.html" style="color:inherit;text-decoration:none">${t('个股档案')}</a> · <b>${esc(name)}</b> ${tk}`, lang:{L, otherHref:langHref}});
   return punct(`<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} ${tk} · ${t('解禁、内部人交易与催化剂')}</title><meta name="description" content="${esc(J.name)} (${tk}) ${t('股份供应、解禁时间表、内部人交易、SEC 文件与未来事件，全部注明一手来源。')}">${langScript}${CSS}</head><body>
-<header class="top"><div class="in">${brand}<nav><a href="../index.html">${t('个股档案')}</a><a href="#supply">${t('股份供应')}</a><a href="#insiders">${t('内部人')}</a><a href="#events">${t('事件')}</a><a href="#filings">${t('文件')}</a><a href="#thesis">${t('研究')}</a>${langLink}</nav></div></header>
+<div class="shell">${CH.aside}<div class="content">${CH.topbar}
 <main>
 <div class="hero"><h1>${esc(name)}<span class="t">${tk} · ${esc(J.exchange)}</span></h1><p class="sub">${(F(J,'tags')||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')} ${esc(F(J,'sector'))} · CIK ${J.cik} · ${t('事实更新')} ${J.updated} · ${t('价格更新')} ${last?.date||'—'}</p></div>
 ${one && !isPlaceholder(one)? `<p class="lead">${esc(one)}</p>` : `<p class="lead" style="color:var(--muted)">${esc(one.replace(/^[（(]|[）)]$/g,''))}</p>`}
@@ -145,7 +143,7 @@ ${lockRows? `<section class="card"><h3>${t('解禁时间表')} <span class="note
 <section class="card"><h3>${t('来源清单')}</h3><ul style="margin:0;padding-left:20px">${srcs.map(s=>`<li class="note" style="margin:3px 0">${linkify(s)}</li>`).join('')}</ul></section>
 ${vids.filter(v=>!isPlaceholder(v)).length?`<section class="card"><h3>${t('相关视频与研究')}</h3><ul style="margin:0;padding-left:20px">${vids.filter(v=>!isPlaceholder(v)).map(v=>`<li>${linkify(v)}</li>`).join('')}</ul></section>`:''}
 <footer>${t('本页为研究记录，不构成投资建议。事实部分以 SEC EDGAR 一手文件为准，估算口径已逐项标注；"最多可解锁"是协议上限，不等于实际卖出。生成')} ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC · <a href="${SITE}${en?'en/':''}">${t('资金流周报')}</a>${(F(J,'competitors_watch')||[]).length?` · ${t('对照工具：')}${F(J,'competitors_watch').map(esc).join(en?', ':'，')}`:''}</footer>
-</main></body></html>`);
+</main></div></div>${spyScript}</body></html>`);
 }
 
 for(const L of ['zh','en']){
@@ -157,12 +155,12 @@ for(const L of ['zh','en']){
     cards.push(`<section class="card list"><h3><a href="${tk.toLowerCase()}/index.html">${esc(en?J.name:J.name_zh)} <span style="color:var(--muted);font-weight:500">${tk}</span></a></h3><p style="margin:4px 0;color:var(--ink2)">${(I.F(J,'tags')||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</p><p style="margin:6px 0 0">${last?`${t('最新')} $${fmt(last.close,2)}（${last.date}）`:''}${J.ipo?.price&&last?` · ${t('较发行价')} ${((last.close/J.ipo.price-1)*100).toFixed(0)}%`:''}</p>${nextEv?`<p class="note">${t('下一个节点：')}${nextEv.date} ${esc(I.F(nextEv,'what'))}</p>`:''}</section>`);
     console.log('[stocks]', path.relative(ROOT,path.join(dir,'index.html'))); }
   const langHref = en ? '../../stocks/index.html' : '../en/stocks/index.html';
-  const langLink = `<a class="lang" href="${langHref}" onclick="try{localStorage.setItem('lang','${en?'zh':'en'}')}catch(e){}">${en?'中文':'EN'}</a>`;
-  const langScript = `<script>(function(){try{var p=localStorage.getItem('lang');var L=document.documentElement.lang;var want=p||(((navigator.language||'').toLowerCase().indexOf('zh')===0)?'zh':'en');if(want!==L){location.replace(${JSON.stringify(langHref)});}}catch(e){}})();</script>`;
+  const langScript = mkLangScript(langHref);
+  const CH=chromeHtml({L, sections:tickers.map(tk=>({href:`${tk.toLowerCase()}/index.html`, label:tk})), tabs:{weeklyHref:'../index.html', stocksHref:'index.html', active:'stocks'}, crumb:`<b>${t('个股档案')}</b>`, lang:{L, otherHref:langHref}});
   fs.writeFileSync(path.join(base,'index.html'), `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('个股档案')} · ${t('解禁、内部人交易与催化剂')}</title>${langScript}${CSS}</head><body>
-<header class="top"><div class="in"><a class="brand" href="../index.html">${t('资金流周报')}<small>${en?'资金流周报':'Money Flow Weekly'}</small></a><nav><a href="../index.html">${t('宏观周报')}</a>${langLink}</nav></div></header><main>
+<div class="shell">${CH.aside}<div class="content">${CH.topbar}<main>
 <div class="hero"><h1>${t('个股档案')}${en?'':'<span class="t">Stocks</span>'}</h1><p class="sub">${t('投资一家公司之前该知道的：接下来 90 天有什么、有多少股票可能被卖出、谁在卖、原始文件在哪。全部一手来源。')}</p></div>
 <div class="grid2">${cards.join('')}</div>
-<footer>${t('研究记录，不构成投资建议。')}</footer></main></body></html>`);
+<footer>${t('研究记录，不构成投资建议。')}</footer></main></div></div></body></html>`);
   console.log('[stocks]', path.relative(ROOT,path.join(base,'index.html')));
 }

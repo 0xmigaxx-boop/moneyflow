@@ -36,10 +36,10 @@ $old_cond
 - 
 MD
 cat > 周报/当期.en.md <<MD
-## Conclusion
+## Summary
 (One sentence, shown at the top. Write it in English from the facts; do not translate the Chinese.)
 
-## Call
+## Verdict
 (Two to four sentences: what happened to the money picture this week, how you read it, what matters most.)
 
 ## Conditions

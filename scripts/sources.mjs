@@ -219,5 +219,48 @@ export function makeSources(ctx){
       const tot=usd.reduce((x,a)=>x+a.circ,0); out.stable_mix={ total_yi:+(tot/1e8).toFixed(0), top:usd.slice(0,5).map(a=>({sym:a.sym, yi:+(a.circ/1e8).toFixed(0), share:+(a.circ/tot*100).toFixed(1)})) }; }catch(e){ out.notes.push('稳定币结构失败: '+e.message); }
     log('defi tvl', rows.length, 'rows, last', rows.at(-1), '| mix', out.stable_mix?.top?.slice(0,2));
   }
-  return { reserves, rates, srf, yields, dollar, cot, coinmetrics, etfApi, cnGold, pm, fng, defi, getH41, frbSeries, musd };
+  // 18. 美股指数：标普 500、纳斯达克 100 —— FRED 公开 CSV（SP500 / NASDAQ100，S&P 授权的 10 年窗口），不可达时回退 Yahoo Finance 图表接口；VIX 用 Cboe 官方历史 CSV
+  async function equities(){
+    const fred=async id=>{ const csv=await getText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`,30000); const rows=[]; for(const l of csv.trim().split(/\r?\n/).slice(1)){ const [d,v]=l.split(','); if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&v!=null&&v.trim()!==''&&v.trim()!=='.'&&+v>0) rows.push({date:d, value:+v}); } if(rows.length<200) throw new Error('FRED '+id+' too short'); return dedupeSort(rows); };
+    const yahoo=async sym=>{ const j=JSON.parse(await getText(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=10y&interval=1d`,30000)); const r=j.chart.result[0]; const ts=r.timestamp, c=r.indicators.quote[0].close; const rows=[]; ts.forEach((t,i)=>{ if(c[i]!=null) rows.push({date:new Date(t*1000).toISOString().slice(0,10), value:+c[i].toFixed(2)}); }); if(rows.length<200) throw new Error('Yahoo '+sym+' too short'); return dedupeSort(rows); };
+    const get=async(fredId, ySym)=>{ try{ return {rows:await fred(fredId), src:'FRED (Federal Reserve Bank of St. Louis) · '+fredId, url:'https://fred.stlouisfed.org/series/'+fredId}; }catch(e){ log('fred',fredId,'failed:',e.message,'→ yahoo'); return {rows:await yahoo(ySym), src:'Yahoo Finance 图表接口 ('+ySym+')', url:'https://finance.yahoo.com/quote/'+encodeURIComponent(ySym)}; } };
+    for(const [key,fredId,ySym,zh,en] of [['spx','SP500','^GSPC','标普 500 指数','S&P 500'],['ndx','NASDAQ100','^NDX','纳斯达克 100 指数','Nasdaq 100']]){
+      try{ const {rows,src,url}=await get(fredId,ySym); out.series[key]={ name_zh:zh, name_en:en, unit:'点', freq:'daily', source:src, url, data:rows.filter(r=>r.date>=SINCE) }; log(key, rows.length, 'rows, last', rows.at(-1), 'via', src.split(' ')[0]); }
+      catch(e){ out.notes.push(zh+' 抓取失败: '+e.message); } }
+    try{ const csv=await getText('https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv',30000); const rows=[];
+      for(const l of csv.trim().split(/\r?\n/).slice(1)){ const c=l.split(','); const m=(c[0]||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(!m) continue; const d=`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; const v=+c[4]; if(d>=SINCE&&isFinite(v)&&v>0) rows.push({date:d, value:v}); }
+      if(rows.length<200) throw new Error('too short'); out.series.vix={ name_zh:'VIX 波动率指数', name_en:'VIX', unit:'', freq:'daily', source:'Cboe 官方历史数据', url:'https://www.cboe.com/tradable_products/vix/vix_historical_data/', data:dedupeSort(rows) }; log('vix', rows.length, 'rows, last', rows.at(-1));
+    }catch(e){ out.notes.push('VIX 抓取失败: '+e.message); }
+  }
+  // 19. 比特币期权 —— Deribit 公开接口（无需 key，占全球 BTC 期权未平仓的大头）：按行权价的未平仓、最大痛点、平值隐含波动率、期权隐含的到期价格概率；DVOL = Deribit 30 天隐含波动率指数
+  async function deribit(){
+    const MON={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+    const j=JSON.parse(await getText('https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option',60000)); const all=j.result||[]; if(!all.length) throw new Error('empty');
+    const parse=n=>{ const [,e,k,cp]=n.split('-'); const m=(e||'').match(/^(\d{1,2})([A-Z]{3})(\d{2})$/); return m? {exp:e, date:`20${m[3]}-${MON[m[2]]}-${m[1].padStart(2,'0')}`, k:+k, cp} : null; };
+    const byExp={}; let spot=null; for(const o of all){ const p=parse(o.instrument_name); if(!p) continue; if(o.underlying_price&&!spot&&/^\d{1,2}[A-Z]{3}\d{2}$/.test(p.exp)) spot=o.estimated_delivery_price||o.underlying_price; (byExp[p.exp] ??= {exp:p.exp, date:p.date, rows:[]}).rows.push({k:p.k, cp:p.cp, oi:o.open_interest||0, iv:o.mark_iv, mark:o.mark_price, u:o.underlying_price}); }
+    const today=new Date().toISOString().slice(0,10);
+    const exps=Object.values(byExp).map(e=>({...e, oi:e.rows.reduce((s,r)=>s+r.oi,0)})).filter(e=>e.date>today);
+    const totalOI=exps.reduce((s,e)=>s+e.oi,0);
+    // 取到期日在 3 天以后、未平仓最大的 3 个到期日（按日期排）；太近的到期日 OI 大但两天后就消失，看了没用
+    const pick=exps.filter(e=>(new Date(e.date)-new Date(today))/864e5>=3).sort((a,b)=>b.oi-a.oi).slice(0,3).sort((a,b)=>a.date<b.date?-1:1);
+    const expiries=pick.map(e=>{ const u=e.rows.find(r=>r.u)?.u||spot; const ks=[...new Set(e.rows.map(r=>r.k))].sort((a,b)=>a-b);
+      const strikes=ks.map(k=>{ const c=e.rows.find(r=>r.k===k&&r.cp==='C'), p=e.rows.find(r=>r.k===k&&r.cp==='P'); const iv=[c?.iv,p?.iv].filter(v=>v>0); return {k, c:+(c?.oi||0).toFixed(1), p:+(p?.oi||0).toFixed(1), iv: iv.length? +(iv.reduce((a,b)=>a+b,0)/iv.length).toFixed(1) : null, cm: c&&c.mark!=null? +(c.mark*u).toFixed(0) : null, pm: p&&p.mark!=null? +(p.mark*u).toFixed(0) : null}; });
+      // 最大痛点：到期价停在哪个行权价时，所有期权买方的合计内在价值最小
+      let maxPain=null, best=Infinity; for(const k of ks){ let pain=0; for(const s of strikes) pain+=s.c*Math.max(0,k-s.k)+s.p*Math.max(0,s.k-k); if(pain<best){ best=pain; maxPain=k; } }
+      const callOI=strikes.reduce((s,r)=>s+r.c,0), putOI=strikes.reduce((s,r)=>s+r.p,0);
+      const nearest=x=>strikes.reduce((b,s)=>Math.abs(s.k-x)<Math.abs(b.k-x)?s:b, strikes[0]);
+      const atm=nearest(u); const putIV=e.rows.find(r=>r.k===nearest(u*0.9).k&&r.cp==='P')?.iv, callIV=e.rows.find(r=>r.k===nearest(u*1.1).k&&r.cp==='C')?.iv;
+      // 期权隐含的"到期价高于 K"的概率 ≈ 相邻两档 call 的美元价差 ÷ 行权价间距（数字期权复制，忽略贴现）
+      const probAbove=i=>{ const a=strikes[i], b=strikes[i+1]; if(!a||!b||a.cm==null||b.cm==null) return null; return +Math.min(1,Math.max(0,(a.cm-b.cm)/(b.k-a.k))).toFixed(3); };
+      const ladder=strikes.map((s,i)=>({...s, pa:probAbove(i)})).filter(s=>s.k>=u*0.55&&s.k<=u*1.6);
+      return { exp:e.exp, date:e.date, underlying:+u.toFixed(0), callOI:+callOI.toFixed(0), putOI:+putOI.toFixed(0), pc:callOI? +(putOI/callOI).toFixed(2):null, maxPain, atmIV:atm?.iv??null, skew:(putIV>0&&callIV>0)? +(putIV-callIV).toFixed(1) : null, strikes:ladder }; });
+    out.options={ asof:new Date().toISOString(), spot:+(+spot).toFixed(0), totalOI:+totalOI.toFixed(0), notional_yi:+(totalOI*spot/1e8).toFixed(0), expiries, source:'Deribit 公开行情接口', url:'https://www.deribit.com/statistics/BTC/metrics/options' };
+    log('options spot', out.options.spot, 'totalOI', out.options.totalOI, 'expiries', expiries.map(e=>`${e.exp} oi=${e.callOI+e.putOI} maxpain=${e.maxPain} atm=${e.atmIV}`).join(' | '));
+    // DVOL 日线（接口单次最多约 1000 根，分段取）
+    try{ const rows=[]; const end=Date.now(); let st=new Date('2021-03-24T00:00:00Z').getTime();
+      while(st<end){ const to=Math.min(end, st+900*864e5); const d=JSON.parse(await getText(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=86400&start_timestamp=${st}&end_timestamp=${to}`,30000)); for(const [ts,,,,c] of (d.result?.data||[])) rows.push({date:new Date(ts).toISOString().slice(0,10), value:+(+c).toFixed(1)}); st=to+1; }
+      if(rows.length) out.series.dvol={ name_zh:'比特币隐含波动率 DVOL', name_en:'Bitcoin implied volatility (DVOL)', unit:'%', freq:'daily', source:'Deribit DVOL 指数', url:'https://www.deribit.com/statistics/BTC/volatility-index', data:dedupeSort(rows) }; log('dvol', rows.length, 'rows, last', rows.at(-1));
+    }catch(e){ out.notes.push('DVOL 抓取失败: '+e.message); }
+  }
+  return { reserves, rates, srf, yields, dollar, cot, coinmetrics, etfApi, cnGold, pm, fng, defi, equities, deribit, getH41, frbSeries, musd };
 }

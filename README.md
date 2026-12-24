@@ -18,19 +18,20 @@ SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话
 
 ## 双语（中文 / English）
 
-- 页面右上角有「EN / 中文」切换，选择记在浏览器里；第一次访问按浏览器语言自动跳转（非中文浏览器默认看英文版）。
+- 导航：桌面端左侧竖排（周报 / 个股档案 两个页签，下面是本页章节，点击直接滚动、滚动时高亮），手机端收成顶部横条。右上角「中文 | EN」分段开关，选择记在浏览器里；第一次访问按浏览器语言自动跳转（非中文浏览器默认看英文版）。骨架代码在 `scripts/chrome.mjs`。
+- 命名以英文为准，中文取最接近的词：Weekly 周报 · Stocks 个股档案 · Liquidity 流动性 · Bitcoin 比特币 · Gold 黄金 · US equities 美股 · Prediction markets 预测市场 · On-chain 链上 · Verdict 结论。
 - 中文页在根目录，英文页在 `/en/` 下，目录结构镜像（`/en/index.html`、`/en/stocks/coin/`、`/en/card.png`）。
 - 三层文字分开处理：
   1. 页面骨架（标题、表头、说明）走 `scripts/i18n.mjs` 词典，中文是键，英文按英文读者习惯另写；单位自动换算（亿美元→$bn，ETF 日流→$m，吨→t，张→contracts）。
-  2. 作者判断：`周报/当期.md`（中文）与 `周报/当期.en.md`（英文，段落名 Conclusion / Call / Conditions / Calendar / Review / Notes）。两种语言各写一稿，**不互译**；英文文件缺失时英文页回退中文并标注。个股同理：`股票/<T>.md` 与 `股票/<T>.en.md`（One line / Three debates / Conditions / Sources / Videos and research）。
+  2. 作者判断：`周报/当期.md`（中文）与 `周报/当期.en.md`（英文，段落名 Summary / Verdict / Conditions / Calendar / Review / Notes；旧名 Conclusion / Call 仍可用）。两种语言各写一稿，**不互译**；英文文件缺失时英文页回退中文并标注。个股同理：`股票/<T>.md` 与 `股票/<T>.en.md`（One line / Three debates / Conditions / Sources / Videos and research）。
   3. 数据文件里的描述：`股票/<T>.json` 的字段加 `_en` 后缀（`desc_en`、`what_en`、`who_en`、`note_en`、`control_en`、`tags_en` 等），缺失时回退中文。内部人类型与状态等公式化短语由脚本自动换。
 - 检查英文页是否还有漏网中文：`grep -o '[一-龥]' site/en/index.html | wc -l`。
 
 ## 页面结构
-页首：一句话结论 → 四盏灯（规则写死）→ 下周日历 → 历史相似周。然后五个数据板块按来源类型打标签：传统（美联储、财政部、美债、CFTC）、现代（ETF、Coin Metrics、美元指数）、另类（Polymarket、Kalshi、恐惧贪婪）、Web3（稳定币、DeFi）。最后是判断、条件、复盘、记分板、往期。
+页首：一句话结论 → 四盏灯（规则写死）→ 下周日历 → 历史相似周 → 比特币周期位置 → 个股档案入口。然后六个数据板块：01 流动性、02 比特币（ETF 日流、**Deribit 期权**：按行权价的未平仓、最大痛点、三个主要到期日、期权隐含价位概率 vs Polymarket、DVOL）、03 黄金、04 **美股**（标普 500 / 纳斯达克 100 / VIX 只放数字、比特币与纳指 90 日相关）、05 预测市场（每张卡底部有来源与原市场链接）、06 链上。最后 07 结论：判断、条件、复盘、记分板、往期。
 
 ## 历史相似周怎么算
-每个周三把 11 个特征标准化（准备金/净流动性/稳定币四周变化、MVRV、实际利率四周变化、2y−EFFR、美元四周变化、GLD 四周变化、比特币与金价四周动量、恐惧贪婪），从 2018 年起按欧氏距离找最近的 5 周（剔除最近 8 周和相邻 6 周），列出之后 4/12 周比特币与金价涨跌。代码在 `scripts/analog.mjs`，只做参考，不做信号。
+每个周三把 13 个特征标准化，分五类：钱（准备金 / 净流动性 / 稳定币 / 美元 / GLD 四周变化）、估值（MVRV、比特币距前高 %）、利率（实际利率四周变化、2y−EFFR）、动量（比特币、金价、标普 500 四周涨跌）、情绪（恐惧贪婪），从 2018 年起按欧氏距离找最近的 5 周（剔除最近 8 周和相邻 6 周），列出每周当时的"距前高"与 MVRV，以及之后 4/12 周比特币与金价涨跌。页面上有一段"怎么读"。"比特币周期位置"卡片把本轮回撤 / 天数与 2017→2018、2021→2022 两轮顶到底对照。代码在 `scripts/analog.mjs`（`findAnalogs`、`cyclePosition`），只做参考，不做信号。
 
 ## 三个可选的 key（都用 `gh secret set 名字` 设置，key 不进代码）
 | key | 作用 | 怎么拿 |
@@ -42,6 +43,8 @@ SEC EDGAR 屏蔽了云端服务器和国内网络，所以 EDGAR 原文由会话
 本地预览可把同名变量写进 `.env`（已被 .gitignore 排除）。网站地址换成自己域名后，在仓库 Settings → Variables 加 `SITE_URL`，分享卡会用它。
 
 ## 数据来源与授权
+- 美股：FRED 公开 CSV（SP500 / NASDAQ100，标普授权的 10 年窗口），不可达时回退 Yahoo Finance 图表接口；VIX 用 Cboe 官方历史 CSV。
+- 比特币期权：Deribit 公开接口（`get_book_summary_by_currency`、DVOL `get_volatility_index_data`），无需 key；约占全球 BTC 期权未平仓四分之三，CME 不在内。期权隐含概率 = 相邻行权价 call 美元价差 ÷ 行权价间距。
 | 数据 | 来源 | 方式 | 授权 |
 |---|---|---|---|
 | 财政部账户 TGA | 美国财政部 Fiscal Data API | 自动 | 美国政府公共领域 |

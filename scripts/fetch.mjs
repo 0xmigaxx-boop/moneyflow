@@ -106,7 +106,7 @@ async function gold(){
   if(wgc.length) out.series.gold_wgc={ name_zh:'全球黄金 ETF 持仓', name_en:'Global gold ETF holdings', unit:'吨', freq:'weekly(manual)',
     source:'World Gold Council (手工录入)', url:'https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows', data:wgc };
 }
-for (const fn of [tga,rrp,stable,fed,etf,gold,SRC.reserves,SRC.rates,SRC.srf,SRC.yields,SRC.dollar,SRC.cot,SRC.coinmetrics,SRC.cnGold,SRC.pm,SRC.fng,SRC.defi]) { try{ await fn(); }catch(e){ out.notes.push(fn.name+' 失败: '+e.message); console.error(fn.name,e.message);} }
+for (const fn of [tga,rrp,stable,fed,etf,gold,SRC.reserves,SRC.rates,SRC.srf,SRC.yields,SRC.dollar,SRC.cot,SRC.coinmetrics,SRC.cnGold,SRC.pm,SRC.fng,SRC.defi,SRC.equities,SRC.deribit]) { try{ await fn(); }catch(e){ out.notes.push(fn.name+' 失败: '+e.message); console.error(fn.name,e.message);} }
 // 净流动性 = 美联储总资产 − TGA − RRP，按周三对齐
 const byDate = s => Object.fromEntries((out.series[s]?.data||[]).map(r=>[r.date,r.value]));
 const T=byDate('tga'), R=byDate('rrp'); const nl=[];

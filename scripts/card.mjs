@@ -5,7 +5,7 @@ const D = JSON.parse(fs.readFileSync(path.join(ROOT,'data/series.json'),'utf8'))
 const mdZh = fs.readFileSync(path.join(ROOT,'周报/当期.md'),'utf8'); const enPath=path.join(ROOT,'周报/当期.en.md'); const mdEn = fs.existsSync(enPath)? fs.readFileSync(enPath,'utf8') : '';
 const title=(mdZh.match(/^# (.+)$/m)||[,'资金流周报'])[1];
 const secOf=(md,n)=>{const m=md.match(new RegExp(`## ${n}\\n([\\s\\S]*?)(?=\\n## |$)`)); return m?m[1].trim():'';};
-for(const L of ['zh','en']){ const {t,fYi,sYi,uYi,sEtf,uEtf,en}=makeI18n(L); const concl=(L==='en'? secOf(mdEn,'Conclusion') : secOf(mdZh,'结论')).replace(/^[（(].*[）)]$/,'').trim();
+for(const L of ['zh','en']){ const {t,fYi,sYi,uYi,sEtf,uEtf,en}=makeI18n(L); const concl=(L==='en'? (secOf(mdEn,'Summary')||secOf(mdEn,'Conclusion')) : secOf(mdZh,'结论')).replace(/^[（(].*[）)]$/,'').trim();
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const g=k=>S[k]?.data||[]; const last=a=>a[a.length-1]; const back=(k,n)=>{const a=g(k);return a[a.length-1-n];};
 const fmt=(v,d=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); const sg=(v,d=0)=>v==null||isNaN(v)?'—':(v>0?'+':'')+fmt(v,d);
