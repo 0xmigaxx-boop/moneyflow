@@ -44,11 +44,11 @@ date,key,prob
 2026-12-24,poly_fed_加 50bp 以上,0.0095
 2026-12-24,poly_btc_up_55000,0.115
 2026-12-24,poly_btc_up_52500,0.275
-2026-12-24,poly_btc_up_50000,0.6565
+2026-12-24,poly_btc_up_50000,0.64
 2026-12-24,poly_btc_dn_42500,0.1745
-2026-12-24,poly_btc_dn_40000,0.0725
-2026-12-24,poly_btc_dn_37500,0.0405
-2026-12-24,poly_gold_dn_3500,0.17
+2026-12-24,poly_btc_dn_40000,0.0745
+2026-12-24,poly_btc_dn_37500,0.0425
+2026-12-24,poly_gold_dn_3500,0.155
 2026-12-24,poly_us-recession-by-end-of-202,0.0065
 2026-12-24,poly_us-recession-by-end-of-202,0.305
 2026-12-24,kalshi_fed_降 50bp 以上,0.01
