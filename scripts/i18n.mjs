@@ -91,7 +91,7 @@ export const EN = {
   // ---- 美股 ----
   '指数': 'Index', '今年以来': 'YTD', '距 52 周高点': 'vs 52-week high', '较 200 日均线': 'vs 200-day avg',
   '低波动区间（历史上 15 以下为平静）': 'Calm (below 15)', '正常区间（15–25）': 'Normal range (15–25)', '偏紧张（25–35）': 'Stressed (25–35)', '恐慌区间（35 以上）': 'Panic (above 35)',
-  '只放数字，不讲宏观故事：资金面的解读在 01–03。一周 = 五个交易日；52 周高点按收盘价。来源：': 'Numbers only, no macro story; the money read is in 01–03. One week = five sessions; the 52-week high uses closes. Sources: ',
+  '只放数字，不讲宏观故事：资金面的解读在 01、03、04。一周 = 五个交易日；52 周高点按收盘价。来源：': 'Numbers only, no macro story; the money read is in 01, 03 and 04. One week = five sessions; the 52-week high uses closes. Sources: ',
   '美股数据待抓取': 'Waiting for equity index data',
   '高度同步：比特币近 90 天像一只科技股': 'Tightly linked: over the last 90 days Bitcoin has traded like a tech stock', '中度相关': 'Moderately linked', '弱相关：各走各的': 'Loosely linked: trading on its own', '负相关': 'Inversely linked',
   'BTC–Nasdaq 100 90 日相关': 'BTC–Nasdaq 100, 90-day correlation',
