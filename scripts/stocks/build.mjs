@@ -5,7 +5,7 @@ import { makeI18n } from '../i18n.mjs'; import { CHROME_CSS, chromeHtml, langScr
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=(v,d=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const big=v=>v==null?'—': Math.abs(v)>=1e9? (v/1e9).toFixed(2)+' B' : Math.abs(v)>=1e6? (v/1e6).toFixed(1)+' M' : fmt(v);
+const big=v=>v==null?'—': Math.abs(v)>=1e12? (v/1e12).toFixed(2)+' T' : Math.abs(v)>=1e9? (v/1e9).toFixed(2)+' B' : Math.abs(v)>=1e6? (v/1e6).toFixed(1)+' M' : fmt(v);
 const lines=s=>s.split('\n').map(l=>l.trim()).filter(l=>l.startsWith('-')).map(l=>l.replace(/^-\s*/,''));
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s)]+)/g,'<a href="$1">$1</a>');
 const SITE=process.env.SITE_URL||'https://0xmigaxx-boop.github.io/moneyflow/';
@@ -33,30 +33,42 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .lead{font-size:20px;line-height:1.55;font-weight:700;margin:14px 0}
 .grid2{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}.grid2 section.card{margin:0}
 .badge{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);white-space:nowrap}.badge.est{color:var(--warn);border-color:var(--warn)}.badge.done{color:var(--muted)}
-figure.chart{margin:6px 0 0;position:relative}.grid{stroke:var(--grid)}.ax{fill:var(--muted);font-size:11px}.line{fill:none;stroke:var(--s1);stroke-width:2}.vol{fill:var(--grid)}.mk{cursor:pointer}.mk.sell{fill:var(--down)}.mk.buy{fill:var(--up)}.mk.lock{fill:var(--s2)}.mk.ipo{fill:var(--ink)}
+figure.chart{margin:6px 0 0;position:relative}.grid{stroke:var(--grid)}.ax{fill:var(--muted);font-size:11px}.line{fill:none;stroke:var(--s1);stroke-width:2}.vol{fill:var(--grid)}.mk{cursor:pointer;stroke:var(--bg);stroke-width:1.5}.cd:hover rect{filter:brightness(1.15)}.mk.sell{fill:var(--down)}.mk.buy{fill:var(--up)}.mk.lock{fill:var(--s2)}.mk.ipo{fill:var(--ink)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .tl{list-style:none;padding:0;margin:0}.tl li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--grid)}.tl li:last-child{border:0}.tl .d{color:var(--ink2);font-weight:600;white-space:nowrap}.tl .w{font-size:12.5px;color:var(--muted)}
 footer{margin-top:56px;font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px solid var(--border);padding-top:18px}footer a{color:var(--muted)}
 .list a{color:var(--ink);text-decoration:none}.list a:hover{text-decoration:underline}
 </style>`;
 
-function priceChart(px, markers, I){
-  const {t}=I;
+// K 线：px 行含 open/high/low 时画蜡烛；interval 'W' 把日线合成周线。颜色沿用全站涨跌色（涨 = --up 绿，跌 = --down 红）
+function toWeekly(px){ const out=[]; let cur=null; for(const r of px){ const d=new Date(r.date+'T00:00:00Z'); const mon=new Date(d); mon.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); const k=mon.toISOString().slice(0,10); if(!cur||cur.wk!==k){ cur={wk:k,date:r.date,end:r.date,open:r.open,high:r.high,low:r.low,close:r.close,volume:r.volume||0}; out.push(cur);} else { cur.end=r.date; cur.high=Math.max(cur.high,r.high); cur.low=Math.min(cur.low,r.low); cur.close=r.close; cur.volume+=r.volume||0; } } return out; }
+function priceChart(px, markers, I, opt={}){
+  const {t}=I; const {interval='W', days=730, W=960, H=320, title=''}=opt;
   if(!px||px.length<10) return `<div class="note">${t('价格数据待配置：在仓库 Secrets 里加 ALPHAVANTAGE_API_KEY 后自动出图。')}</div>`;
-  const W=960,H=300,m={t:16,r:60,b:28,l:8}; const iw=W-m.l-m.r, ih=H-m.t-m.b-40;
-  const xs=px.map(r=>new Date(r.date).getTime()), ys=px.map(r=>r.close); const x0=xs[0], x1=xs.at(-1); let y0=Math.min(...ys), y1=Math.max(...ys); const pad=(y1-y0)*0.08; y0-=pad; y1+=pad;
-  const X=tt=>m.l+(tt-x0)/(x1-x0)*iw, Y=v=>m.t+(1-(v-y0)/(y1-y0))*ih; const vmax=Math.max(...px.map(r=>r.volume||0))||1; const VY=v=>H-m.b-(v/vmax)*36;
-  const pth=px.map((r,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(r.close).toFixed(1)).join(' ');
+  const since=new Date(Date.now()-days*864e5).toISOString().slice(0,10); let rows=px.filter(r=>r.date>=since);
+  const hasOHLC=rows.every(r=>r.open>0&&r.high>0&&r.low>0);
+  if(hasOHLC&&interval==='W') rows=toWeekly(rows);
+  if(rows.length<5) return '';
+  const m={t:16,r:62,b:28,l:8}; const iw=W-m.l-m.r, vh=44, ih=H-m.t-m.b-vh-6;
+  const n=rows.length, slot=iw/n, bw=Math.max(1.5, slot*0.68);
+  const X=i=>m.l+slot*(i+0.5);
+  let y0=Math.min(...rows.map(r=>hasOHLC?r.low:r.close)), y1=Math.max(...rows.map(r=>hasOHLC?r.high:r.close)); const pad=(y1-y0)*0.06; y0-=pad; y1+=pad;
+  const Y=v=>m.t+(1-(v-y0)/(y1-y0))*ih; const vmax=Math.max(...rows.map(r=>r.volume||0))||1; const VY=v=>H-m.b-(v/vmax)*vh;
   const yt=[...Array(5)].map((_,i)=>y0+(y1-y0)*i/4);
-  const months=[]; for(let d=new Date(x0); d.getTime()<=x1; d.setMonth(d.getMonth()+1)){ const tt=new Date(d.getFullYear(),d.getMonth(),1).getTime(); if(tt>=x0) months.push(tt);} const step=months.length>10?Math.ceil(months.length/10):1;
-  const bw=Math.max(1, iw/px.length-0.5);
-  const mk=markers.filter(k=>{const tt=new Date(k.date).getTime(); return tt>=x0&&tt<=x1;}).map(k=>{ const tt=new Date(k.date).getTime(); let i=0,b=1e99; xs.forEach((x,j)=>{const d=Math.abs(x-tt); if(d<b){b=d;i=j;}}); return `<circle class="mk ${k.cls}" cx="${X(tt).toFixed(1)}" cy="${(Y(ys[i])-10).toFixed(1)}" r="5"><title>${esc(k.date+'  '+k.label)}</title></circle>`; }).join('');
-  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="price chart">
-${yt.map(v=>`<line class="grid" x1="${m.l}" x2="${m.l+iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${m.l+iw+6}" y="${(Y(v)+4).toFixed(1)}">${fmt(v,v<10?2:0)}</text>`).join('')}
-${px.map((r,i)=>`<rect class="vol" x="${(X(xs[i])-bw/2).toFixed(1)}" y="${VY(r.volume||0).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-m.b-VY(r.volume||0)).toFixed(1)}"/>`).join('')}
-${months.filter((_,i)=>i%step===0).map(tt=>`<text class="ax" text-anchor="middle" x="${X(tt).toFixed(1)}" y="${H-8}">${String(new Date(tt).getFullYear()).slice(2)}/${String(new Date(tt).getMonth()+1).padStart(2,'0')}</text>`).join('')}
-<path class="line" d="${pth}"/>${mk}</svg>
-<div class="legend"><span><i style="background:var(--down)"></i>${t('内部人卖出')}</span><span><i style="background:var(--up)"></i>${t('内部人买入')}</span><span><i style="background:var(--s2)"></i>${t('解禁节点')}</span><span><i style="background:var(--ink)"></i>IPO</span><span>${t('灰柱 = 成交量')}</span></div></figure>`;
+  // 月份刻度
+  const ticks=[]; let lastM=''; rows.forEach((r,i)=>{ const mm=r.date.slice(0,7); if(mm!==lastM){ ticks.push([i,mm]); lastM=mm; } }); const step=ticks.length>12? Math.ceil(ticks.length/12):1;
+  const lbl=r=>`${r.date}${r.end&&r.end!==r.date?' → '+r.end:''}\n${t('开')} ${fmt(r.open,2)}  ${t('高')} ${fmt(r.high,2)}  ${t('低')} ${fmt(r.low,2)}  ${t('收')} ${fmt(r.close,2)}\n${t('成交量')} ${big(r.volume||0)}`;
+  const body=hasOHLC? rows.map((r,i)=>{ const up=r.close>=r.open; const c=up?'var(--up)':'var(--down)'; const x=X(i); const top=Y(Math.max(r.open,r.close)), bot=Y(Math.min(r.open,r.close)); return `<g class="cd"><title>${esc(lbl(r))}</title><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(r.high).toFixed(1)}" y2="${Y(r.low).toFixed(1)}" stroke="${c}" stroke-width="1"/><rect x="${(x-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,bot-top).toFixed(1)}" fill="${c}" stroke="${c}" stroke-width="1"/><rect class="vol" x="${(x-bw/2).toFixed(1)}" y="${VY(r.volume||0).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-m.b-VY(r.volume||0)).toFixed(1)}" fill="${c}" opacity=".35"/></g>`; }).join('')
+    : `<path class="line" d="${rows.map((r,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(r.close).toFixed(1)).join(' ')}"/>`+rows.map((r,i)=>`<rect class="vol" x="${(X(i)-bw/2).toFixed(1)}" y="${VY(r.volume||0).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-m.b-VY(r.volume||0)).toFixed(1)}"/>`).join('');
+  const mk=markers.filter(k=>k.date>=rows[0].date&&k.date<=(rows.at(-1).end||rows.at(-1).date)).map(k=>{ let i=rows.findIndex(r=>k.date<=(r.end||r.date)); if(i<0) i=n-1; const r=rows[i]; return `<circle class="mk ${k.cls}" cx="${X(i).toFixed(1)}" cy="${(Y(hasOHLC?r.high:r.close)-9).toFixed(1)}" r="4.5"><title>${esc(k.date+'  '+k.label)}</title></circle>`; }).join('');
+  const last=rows.at(-1);
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(title||'price chart')}">
+${yt.map(v=>`<line class="grid" x1="${m.l}" x2="${m.l+iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>${Math.abs(Y(v)-Y(last.close))<14?'':`<text class="ax" x="${m.l+iw+6}" y="${(Y(v)+4).toFixed(1)}">${fmt(v,v<10?2:0)}</text>`}`).join('')}
+<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(last.close).toFixed(1)}" y2="${Y(last.close).toFixed(1)}" stroke="var(--ink)" stroke-dasharray="3 3" stroke-width=".8" opacity=".6"/><text class="ax" x="${m.l+iw+6}" y="${(Y(last.close)+4).toFixed(1)}" style="fill:var(--ink);font-weight:700">${fmt(last.close,2)}</text>
+${body}
+${ticks.filter((_,i)=>i%step===0).map(([i,mm])=>`<text class="ax" text-anchor="middle" x="${X(i).toFixed(1)}" y="${H-8}">${mm.slice(2).replace('-','/')}</text>`).join('')}
+${mk}</svg>
+<div class="legend"><span><i style="background:var(--down)"></i>${t('内部人卖出')}</span><span><i style="background:var(--up)"></i>${t('内部人买入')}</span><span><i style="background:var(--s2)"></i>${t('解禁节点')}</span><span><i style="background:var(--ink)"></i>IPO</span><span>${hasOHLC? t('绿 = 收高于开，红 = 收低于开；底部柱 = 成交量') : t('灰柱 = 成交量')}</span></div></figure>`;
 }
 
 function render(tk, L){
@@ -88,7 +100,7 @@ function render(tk, L){
   const cohortRows=(J.lockup?.cohorts||[]).map(c=>`<tr><td>${esc(F(c,'name'))}</td><td>${esc(F(c,'base'))}</td><td>${esc(F(c,'early'))}</td></tr>`).join('');
   const insRows=(J.insiders||[]).slice().sort((a,b)=>a.date<b.date?1:-1).map(i=>`<tr><td>${i.date}</td><td>${esc(F(i,'who'))}</td><td class="${/^S|144/.test(i.type)?'down':/^P/.test(i.type)?'up':''}">${esc(insType(i.type))}</td><td class="num">${fmt(i.shares)}</td><td class="num">${i.price!=null?'$'+fmt(i.price,2):'—'}</td><td class="num">${i.after!=null?fmt(i.after):'—'}</td><td><a href="${i.src}">${t('原文')}</a>${F(i,'note')?`<div class="note" style="margin:2px 0 0">${esc(F(i,'note'))}</div>`:''}</td></tr>`).join('');
   const fhRows=fhIns.slice(0,40).map(i=>`<tr><td>${i.transactionDate}</td><td>${esc(i.name)}</td><td class="${i.transactionCode==='S'?'down':i.transactionCode==='P'?'up':''}">${i.transactionCode}</td><td class="num">${fmt(Math.abs(i.change))}</td><td class="num">${i.transactionPrice?'$'+fmt(i.transactionPrice,2):'—'}</td><td class="num">${fmt(i.share)}</td><td>Finnhub · ${t('申报')} ${i.filingDate}</td></tr>`).join('');
-  const filRows=(J.filings||[]).map(f=>`<tr><td style="white-space:nowrap">${f.date}</td><td><b>${esc(f.form)}</b></td><td>${esc(F(f,'desc'))}</td><td><a href="${f.url}">EDGAR</a></td></tr>`).join('');
+  const filRows=(J.filings||[]).map(f=>`<tr><td style="white-space:nowrap">${f.date}</td><td style="white-space:nowrap"><b>${esc(f.form)}</b></td><td>${esc(F(f,'desc'))}</td><td><a href="${f.url}">EDGAR</a></td></tr>`).join('');
   const fin=J.financials||{}; const mixKeys=en&&fin.revenue_mix_2026q3_en? fin.revenue_mix_2026q3_en : fin.revenue_mix_2026q3;
   const finTable = fin.revenue? `<table><thead><tr><th>${t('期间')}</th><th class="num">${t('收入')}</th><th class="num">${t('净利润')}</th></tr></thead><tbody>${fin.revenue.map(r=>{const n=(fin.net_income||[]).find(x=>x.period===r.period); return `<tr><td>${r.period}</td><td class="num">${money(r.usd)}</td><td class="num ${n?(n.usd<0?'down':'up'):''}">${n? money(n.usd):'—'}</td></tr>`;}).join('')}</tbody></table>${mixKeys?`<p class="note">${t('最近一季收入结构：')}${Object.entries(mixKeys).map(([k,v])=>`${k} ${money(v)}`).join(en?', ':'，')}${en?'.':'。'}</p>`:''}${fin.cash?`<p class="note">${t('现金：')}${fin.cash.map(c=>`${c.period} ${money(c.usd)}`).join(en?'; ':'；')}${en?'. ':'。'}${esc(F(fin,'debt_note')||'')}</p>`:''}${F(fin,'note')?`<p class="note">${esc(F(fin,'note'))}</p>`:''}` : `<p class="note">${esc(F(fin,'note')||t('财务数据待抓取'))}${fin.revenue_9m_2026_usd?`<br>${t('媒体引用招股书：2026 年前九个月收入')} ${money(fin.revenue_9m_2026_usd)}（${esc(F(fin,'revenue_growth')||'')}），${t('净亏损')} ${money(Math.abs(fin.net_loss_9m_2026_usd))}；${t('10 月底收入运行率')} ${money(fin.run_rate_oct_2026_usd)}。${esc(F(fin,'ownership')||'')} <a href="${fin.source}">${t('来源')}</a>`:''}</p>`;
   const one=sec(md,N.one), contro=lines(sec(md,N.debates)), conds=lines(sec(md,N.conds)).map(l=>l.split('|').map(s=>s.trim())), srcs=lines(sec(md,N.srcs)), vids=lines(sec(md,N.vids));
@@ -104,7 +116,8 @@ function render(tk, L){
 ${one && !isPlaceholder(one)? `<p class="lead">${esc(one)}</p>` : `<p class="lead" style="color:var(--muted)">${esc(one.replace(/^[（(]|[）)]$/g,''))}</p>`}
 ${thesisFallback? `<p class="note">${t('本期作者评论暂只有中文；英文版待补。')}</p>`:''}
 <div class="kpis">${kpis.map(([k,v,s])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
-<section class="card"><h3>${t('股价与事件 · 近两年')} <span class="note" style="display:inline">${t('daily close · 标记可悬停')}</span></h3>${priceChart(px,markers,I)}<p class="note">${t('价格来自')} ${esc(A.px_source||t('（待配置 Alpha Vantage key）'))}${t('，日线收盘，仅作展示；事件标记来自下方 SEC 文件。')}</p></section>
+<section class="card"><h3>${t('股价与事件 · 近两年 · 周 K')} <span class="note" style="display:inline">${t('悬停看开高低收 · 圆点 = 事件')}</span></h3>${priceChart(px,markers,I,{interval:'W',days:730})}<p class="note">${t('价格来自')} ${esc(A.px_source||t('（待配置 Alpha Vantage key）'))}${t('，仅作展示；事件标记来自下方 SEC 文件。')}</p></section>
+<section class="card"><h3>${t('近 3 个月 · 日 K')}</h3>${priceChart(px,markers,I,{interval:'D',days:95,H:280})}</section>
 
 <h2 id="supply"><span class="no">01</span>${t('股份供应与解禁')}${sub('Share supply &amp; lock-ups')}</h2>
 <div class="grid2">

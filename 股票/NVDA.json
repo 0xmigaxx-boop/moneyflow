@@ -1,0 +1,448 @@
+{
+  "ticker": "NVDA",
+  "name": "NVIDIA Corporation",
+  "name_short_en": "NVIDIA",
+  "name_zh": "英伟达（AI 芯片，纳指第一权重）",
+  "exchange": "Nasdaq",
+  "cik": "0001045810",
+  "fye": "01-31",
+  "sector": "AI 数据中心芯片与网络 / 边缘计算（游戏、专业可视化、汽车）",
+  "sector_en": "AI data-center chips and networking / edge computing (gaming, workstations, automotive)",
+  "tags": [
+    "AI 芯片",
+    "纳指权重",
+    "CEO 风波",
+    "回购 2,273 亿"
+  ],
+  "tags_en": [
+    "AI chips",
+    "Nasdaq heavyweight",
+    "CEO turmoil",
+    "$227bn buyback"
+  ],
+  "updated": "2026-12-25",
+  "ipo": {
+    "first_trade": "1999-01-22",
+    "note": "1999-01-22 纳斯达克 IPO，发行价 $12；历经 2000、2001、2006 年 1 拆 2，2007 年 2 拆 3，2021 年 1 拆 4，2024 年 1 拆 10，调整后发行价约 $0.025，\"较发行价\"已无意义，不显示。无锁定期问题。",
+    "note_en": "Nasdaq IPO on 1999-01-22 at $12. After 2-for-1 splits in 2000, 2001 and 2006, a 3-for-2 in 2007, a 4-for-1 in 2021 and a 10-for-1 in 2024, the split-adjusted IPO price is about $0.025, so \"vs IPO price\" is not shown. No lock-up questions."
+  },
+  "shares": {
+    "total_common_est": 24000000000,
+    "as_of": "2026-12-07（Q3 FY2027 10-Q 封面：约 240 亿股；2026-10-25 股东权益表 240.63 亿）",
+    "as_of_en": "2026-12-07 (Q3 FY2027 10-Q cover: about 24.0 billion; 24,063 million per the equity statement at 2026-10-25)",
+    "note": "单一普通股，无双层结构。股份供应由回购主导：FY2027 前三季回购 3.03 亿股、花费 621 亿美元；Q3 单季回购 1.00 亿股、222 亿美元。2026-05-18 增加 800 亿授权，2026-09 再增 1,500 亿，季末剩余约 2,273 亿美元，公司称计划在 FY2028 结束前用完。季度股息 $0.25（2026 年 5 月从 $0.01 上调）。RSU 每季 3/6/9/12 月中归属，伴随 F 类代扣。",
+    "note_en": "One class of common stock. Supply is driven by buybacks: 303 million shares for $62.1bn in the first nine months of FY2027, 100 million shares for $22.2bn in Q3 alone. The authorisation grew by $80bn on 2026-05-18 and another $150bn in September 2026, leaving about $227.3bn at quarter end, which the company says it plans to use through FY2028. Quarterly dividend $0.25 (raised from $0.01 in May 2026). RSUs vest in the middle of March, June, September and December, with F-code tax withholding.",
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+  },
+  "control": "无控股股东。2026 代理书（截至 2026-03-23，股本 243.1 亿）：黄仁勋 870,604,104 股（3.58%，含无经济利益的基金会持股）；全体董事高管 14 人合计 957,313,517 股（3.94%）；Vanguard 1,777,408,252 股（7.31%，2026-03-31 13G）；BlackRock 1,805,935,550 股（7.43%，但引用的是 2024 年 1 月的 13G/A，数据已过时）。黄仁勋 2026-11-22 复职后重新申报 Form 3：直接 69,754,918 股 + 信托/LLC 间接 741,420,494 股，合计 811,175,412 股，约占 3.4%。",
+  "control_en": "No controlling holder. Per the 2026 proxy (as of 2026-03-23, 24.31bn shares outstanding): Jensen Huang 870,604,104 shares (3.58%, including foundation shares in which he has no pecuniary interest); all 14 directors and officers 957,313,517 (3.94%); Vanguard 1,777,408,252 (7.31%, Schedule 13G as of 2026-03-31); BlackRock 1,805,935,550 (7.43%, but citing a January 2024 13G/A, so stale). On reinstatement Huang filed a fresh Form 3 dated 2026-11-22: 69,754,918 shares direct plus 741,420,494 through trusts and LLCs, 811,175,412 in total, about 3.4%.",
+  "lockup": {
+    "source": "无锁定期（1999 年上市）；供应变化见下方说明",
+    "source_en": "No lock-up (listed 1999); supply changes are described below",
+    "cohorts": [],
+    "schedule": [],
+    "schedule_note": "股份供应三个来源：回购（减少，剩余授权 2,273 亿美元）；高管 RSU 归属与 10b5-1 计划卖出（Kress 2026-06-16 计划、Teter 2026-05-22 计划，单笔都在数万股级别）；董事 Mark Stevens 2026 年 8 月 31 日至 9 月 18 日通过信托卖出 423.7 万股、约 9.47 亿美元，未勾选 10b5-1。黄仁勋 2026 年没有任何 S 类卖出，只有 9 月 17 日 43.8 万股捐赠和 RSU 代扣。Hugging Face 收购附带最高约 10 亿美元员工留任股权，交割后进入供应。",
+    "schedule_note_en": "Share supply moves for three reasons: buybacks (fewer shares, $227.3bn authorisation left); executive RSU vesting and 10b5-1 sales (Kress plan adopted 2026-06-16, Teter plan 2026-05-22, each sale in the tens of thousands of shares); and director Mark Stevens, who sold 4.24 million shares for about $947m through a trust between 2026-08-31 and 09-18 without the 10b5-1 box checked. Jensen Huang made no S-code sales in 2026, only a 438,000-share gift on 2026-09-17 and RSU tax withholding. The Hugging Face deal carries up to about $1bn of employee retention equity that enters supply after closing."
+  },
+  "insiders": [
+    {
+      "date": "2026-12-14",
+      "who": "Timothy Teter（EVP、总法律顾问）",
+      "who_en": "Timothy Teter (EVP, General Counsel)",
+      "type": "S 卖出（10b5-1，2026-05-22 订立）",
+      "shares": 30463,
+      "price": 128.53,
+      "after": 2657660,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000022/xslF345X06/wk-form4_1797458686.xml",
+      "note": "三笔 $127.28–129.16，通过家族信托；同日把 30,463 股从个人转入信托再卖出；另直接持有 292,010 股",
+      "note_en": "Three lots at $127.28–129.16 via the family trust; 30,463 shares moved from direct to the trust the same day and sold; 292,010 still held directly"
+    },
+    {
+      "date": "2026-12-10",
+      "who": "Colette Kress（EVP 兼 CFO，11 月曾任临时 CEO）",
+      "who_en": "Colette Kress (EVP and CFO, interim CEO in November)",
+      "type": "S 卖出（10b5-1，2026-06-16 订立）",
+      "shares": 7451,
+      "price": 131.65,
+      "after": 2989078,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000018/xslF345X06/wk-form4_1797026684.xml",
+      "note": "三笔 $130.84–132.28；12-09 另代扣 40,740 股（$129.86）。直接持股从 9 月的 76.5 万跳到 299 万，是三只 GRAT 信托年金分配转入个人名下",
+      "note_en": "Three lots at $130.84–132.28; 40,740 shares withheld for tax on 12-09 at $129.86. Direct holdings jumped from 765k in September to 2.99m because three GRATs distributed shares to her as annuity payments"
+    },
+    {
+      "date": "2026-12-08",
+      "who": "Colette Kress（EVP 兼 CFO）",
+      "who_en": "Colette Kress (EVP and CFO)",
+      "type": "A 授予（RSU）",
+      "shares": 209946,
+      "price": null,
+      "after": 3037269,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000016/xslF345X06/wk-form4_1796940517.xml",
+      "note": "对应 12-09 8-K：临时 CEO 任期 RSU 目标值 2,000 万美元 + 留任 RSU 1,500 万美元，2027-03-17 起每季归属 12.5%，两年归完。Parker、Shoquist、Teter 同日各获 89,977 股留任 RSU（1,500 万美元）",
+      "note_en": "Matches the 12-09 8-K: a $20m target RSU for her interim-CEO stint plus a $15m retention RSU, vesting 12.5% a quarter from 2027-03-17 over two years. Parker, Shoquist and Teter each received 89,977 retention RSUs ($15m) the same day"
+    },
+    {
+      "date": "2026-12-07",
+      "who": "John Dabiri（董事）",
+      "who_en": "John Dabiri (director)",
+      "type": "S 卖出（10b5-1，2025-12-10 订立）",
+      "shares": 439,
+      "price": 129.72,
+      "after": 14935,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000181822426000008/xslF345X06/wk-form4_1796852890.xml",
+      "note": "",
+      "note_en": ""
+    },
+    {
+      "date": "2026-12-02",
+      "who": "Tench Coxe（董事）",
+      "who_en": "Tench Coxe (director)",
+      "type": "G 赠与（10b5-1，2026-03-19 订立）",
+      "shares": 500000,
+      "price": null,
+      "after": 22671360,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000119764726000015/xslF345X06/wk-form4_1796419973.xml",
+      "note": "9/2、10/7、11/4、12/2 每月捐赠 50 万股，共 200 万股，通过信托；无卖出",
+      "note_en": "500,000 shares gifted on 9/2, 10/7, 11/4 and 12/2, 2 million in total, through a trust; no sales"
+    },
+    {
+      "date": "2026-11-19",
+      "who": "Timothy Teter（EVP、总法律顾问）",
+      "who_en": "Timothy Teter (EVP, General Counsel)",
+      "type": "S 卖出（10b5-1，2026-05-22 订立）",
+      "shares": 30000,
+      "price": 151.43,
+      "after": 2657660,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000016/xslF345X06/wk-form4_1795470863.xml",
+      "note": "12 笔 $146.03–157.49，财报后第二个交易日，通过家族信托",
+      "note_en": "Twelve lots at $146.03–157.49 on the second trading day after results, via the family trust"
+    },
+    {
+      "date": "2026-09-21",
+      "who": "Timothy Teter（EVP、总法律顾问）",
+      "who_en": "Timothy Teter (EVP, General Counsel)",
+      "type": "S 卖出（10b5-1，2026-05-22 订立）",
+      "shares": 30460,
+      "price": 222.8,
+      "after": 2687660,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000014/xslF345X06/wk-form4_1790196985.xml",
+      "note": "三笔 $222.19–223.75，通过家族信托",
+      "note_en": "Three lots at $222.19–223.75 via the family trust"
+    },
+    {
+      "date": "2026-09-18",
+      "who": "Mark Stevens（董事）",
+      "who_en": "Mark Stevens (director)",
+      "type": "S 卖出",
+      "shares": 1366000,
+      "price": 219.73,
+      "after": 970531,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000016/xslF345X06/wk-form4_1790110579.xml",
+      "note": "约 3.0 亿美元，Third Millennium Trust（本人与妻子为共同受托人），未勾选 10b5-1。另直接持有 11,544,612 股、Envy Trust 持有 15,017,750 股未动",
+      "note_en": "About $300m from the Third Millennium Trust (he and his wife are co-trustees); 10b5-1 box not checked. 11,544,612 shares held directly and 15,017,750 in the Envy Trust were untouched"
+    },
+    {
+      "date": "2026-09-17",
+      "who": "黄仁勋（总裁兼 CEO）",
+      "who_en": "Jensen Huang (President and CEO)",
+      "type": "G 赠与",
+      "shares": 438000,
+      "price": null,
+      "after": 467693547,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000119764926000012/xslF345X06/wk-form4_1789765856.xml",
+      "note": "29.2 万股捐给黄氏基金会、14.6 万股捐给捐赠人建议基金，经家庭信托；9-16 另代扣 45,728 股（$212.17）。2026 年无任何公开市场卖出",
+      "note_en": "292,000 shares to the Huang Foundation and 146,000 to a donor-advised fund, via the family living trust; 45,728 shares withheld for tax on 9-16 at $212.17. No open-market sales in 2026"
+    },
+    {
+      "date": "2026-09-17",
+      "who": "Colette Kress（EVP 兼 CFO）",
+      "who_en": "Colette Kress (EVP and CFO)",
+      "type": "S 卖出（10b5-1，2026-06-16 订立）",
+      "shares": 34918,
+      "price": 219.05,
+      "after": 765103,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000014/xslF345X06/wk-form4_1789765959.xml",
+      "note": "三笔 $218.01–219.59；9-16 代扣 40,747 股（$212.17）",
+      "note_en": "Three lots at $218.01–219.59; 40,747 shares withheld for tax on 9-16 at $212.17"
+    },
+    {
+      "date": "2026-09-04",
+      "who": "Mark Stevens（董事）",
+      "who_en": "Mark Stevens (director)",
+      "type": "S 卖出",
+      "shares": 1022239,
+      "price": 230.51,
+      "after": 2336531,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000014/xslF345X06/wk-form4_1788901755.xml",
+      "note": "9-03 与 9-04 共七笔 $227.70–234.00，约 2.36 亿美元，Third Millennium Trust，未勾选 10b5-1",
+      "note_en": "Seven lots on 9-03 and 9-04 at $227.70–234.00, about $236m, Third Millennium Trust, 10b5-1 box not checked"
+    },
+    {
+      "date": "2026-09-02",
+      "who": "Mark Stevens（董事）",
+      "who_en": "Mark Stevens (director)",
+      "type": "S 卖出",
+      "shares": 1848501,
+      "price": 222.26,
+      "after": 3358770,
+      "src": "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000012/xslF345X06/wk-form4_1788387031.xml",
+      "note": "8-31 至 9-02 共七笔 $220.06–226.27，约 4.11 亿美元，Third Millennium Trust，未勾选 10b5-1",
+      "note_en": "Seven lots from 8-31 to 9-02 at $220.06–226.27, about $411m, Third Millennium Trust, 10b5-1 box not checked"
+    }
+  ],
+  "insiders_note": "2026-08-31 至 12-23 窗口：S 类合计约 437 万股、约 9.65 亿美元，其中董事 Mark Stevens 一人 423.7 万股（约 9.47 亿）集中在 8 月底到 9 月中、股价 $220 上下；高管按计划卖出合计 13.3 万股。F 类代扣：黄仁勋、Kress、Teter、Shoquist、Gawel、Parker 在 9-16 和 12-09 两次归属日。无 P 类买入，无期权行权。2026-12-08 四位高管合计获授约 48 万股留任 RSU。",
+  "insiders_note_en": "Window 2026-08-31 to 12-23: S-code sales total about 4.37 million shares, roughly $965m, of which director Mark Stevens alone sold 4.24 million (about $947m) between late August and mid-September at around $220; officers sold 133k shares under plans. F-code withholding for Huang, Kress, Teter, Shoquist, Gawel and Parker on the 9-16 and 12-09 vesting dates. No P-code buys, no option exercises. On 2026-12-08 four executives received about 480k retention RSUs in total.",
+  "filings": [
+    {
+      "date": "2026-12-09",
+      "form": "10-Q",
+      "desc": "Q3 FY2027（至 2026-10-25）季报，延迟 5 天提交。收入 1,158 亿、净利 653 亿；现金与有价证券 977 亿（含股票 442 亿）；长期债 324 亿；季内回购 1.00 亿股 222 亿美元",
+      "desc_en": "Q3 FY2027 (quarter ended 2026-10-25), filed five days late. Revenue $115.8bn, net income $65.3bn; cash and securities $97.7bn (including $44.2bn of equity securities); long-term debt $32.4bn; 100 million shares repurchased for $22.2bn in the quarter",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+      "date": "2026-12-09",
+      "form": "8-K",
+      "desc": "Item 5.02：黄仁勋因违反行为准则与利益冲突政策于 11-11 辞职时放弃约 1.89 亿美元未归属股权；复职后年薪降为 $1、到 FY2028 不参与现金奖金、2027 年 3 月不获新股权。Kress 临时 CEO 津贴 25 万 + RSU 2,000 万；Kress、Parker、Shoquist、Teter 各获 1,500 万留任 RSU",
+      "desc_en": "Item 5.02: on resigning 11-11 for violating the Code of Conduct and Conflict of Interest Policy, Huang forfeited about $189m of unvested equity; after reinstatement his salary is cut to $1, no cash bonus through FY2028, no new equity in March 2027. Kress gets a $250k interim-CEO stipend plus a $20m RSU; Kress, Parker, Shoquist and Teter each get $15m retention RSUs",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
+    },
+    {
+      "date": "2026-12-04",
+      "form": "NT 10-Q",
+      "desc": "延迟提交通知：董事会 11-08 起对黄仁勋与 Megaspeed 前高管的关系、与员工的关系、前 EVP Ajay Puri 与 Super Micro 前销售主管的关系、以及出口管制合规展开独立调查；认定两项内控重大缺陷（高层基调、关系未申报），FY2026 年报内控结论与 PwC 内控报告不再可靠；正在重新评估对台湾部分受控产品出货",
+      "desc_en": "Late-filing notice: since 11-08 the board has run an independent investigation into Huang's relationship with a former Megaspeed executive and with employees, former EVP Ajay Puri's relationship with a former Super Micro sales leader, and export-control compliance; two material weaknesses (tone at the top, unreported relationships); the FY2026 10-K control conclusions and PwC's control opinion can no longer be relied on; re-evaluating certain controlled-product shipments in Taiwan",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm"
+    },
+    {
+      "date": "2026-11-23",
+      "form": "8-K",
+      "desc": "Item 5.02：董事会一致表决，11-22 恢复黄仁勋总裁、CEO 及董事职务；Harvey Jones 继续任董事长；成立独立董事组成的国家安全与出口管制委员会；新设首席合规官职位",
+      "desc_en": "Item 5.02: unanimous board vote reinstating Huang as President, CEO and director on 11-22; Harvey Jones stays Chair; a National Security and Export Control Committee of independent directors is formed; a Chief Compliance Officer role is created",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm"
+    },
+    {
+      "date": "2026-11-17",
+      "form": "8-K",
+      "desc": "Q3 FY2027 业绩：收入 1,158 亿（同比 +103%），数据中心 1,076 亿，对华 Hopper 出货 24 亿；Q4 指引 1,300 亿 ±3%（14 周季度）且不计入任何中国数据中心计算收入；季内回报股东 281 亿，剩余回购授权 2,273 亿",
+      "desc_en": "Q3 FY2027 results: revenue $115.8bn (+103% y/y), Data Center $107.6bn, $2.4bn of Hopper shipments to China; Q4 outlook $130.0bn ±3% (a 14-week quarter) assuming no China data-center compute revenue; $28.1bn returned in the quarter, $227.3bn buyback authorisation left",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+    },
+    {
+      "date": "2026-11-12",
+      "form": "8-K",
+      "desc": "Item 5.02：董事会接受黄仁勋辞去总裁、CEO 与董事职务（11-11 生效）；CFO Colette Kress 任临时 CEO；Harvey Jones（1993 年起任董事）出任公司首位董事长；启动 CEO 遴选",
+      "desc_en": "Item 5.02: the board accepts Huang's resignation as President, CEO and director effective 11-11; CFO Colette Kress named interim CEO; Harvey Jones (director since 1993) becomes the company's first Board Chair; CEO search begins",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"
+    },
+    {
+      "date": "2026-09-03",
+      "form": "8-K",
+      "desc": "Item 8.01：签约收购 Hugging Face，对价约 119 亿美元，另有最高约 10 亿美元员工留任股权；预计 2027 上半年交割，承诺平台保持开放并支持其他芯片厂商",
+      "desc_en": "Item 8.01: definitive agreement to acquire Hugging Face for about $11.9bn plus up to about $1.0bn of employee retention equity; closing expected in the first half of 2027; commits to keep the platform open and support other silicon vendors",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000078/nvda-20260902.htm"
+    },
+    {
+      "date": "2026-08-26",
+      "form": "10-Q",
+      "desc": "Q2 FY2027（至 2026-07-26）季报：收入 962 亿、净利 597 亿；6 月发债后长期债从 75 亿升至 324 亿",
+      "desc_en": "Q2 FY2027 (quarter ended 2026-07-26): revenue $96.2bn, net income $59.7bn; long-term debt up from $7.5bn to $32.4bn after the June bond deal",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm"
+    },
+    {
+      "date": "2026-08-17",
+      "form": "8-K",
+      "desc": "Item 1.01/2.03：与 SB Energy 合作俄亥俄 PORTS 园区，租户为 OpenAI 关联方；英伟达为约 4.25 GW 租约提供残值担保，累计付款上限 1,050 亿美元，另可选再支持 3.8 GW；OpenAI 承诺全额补偿；担保自 2028 年起生效",
+      "desc_en": "Items 1.01/2.03: partnership with SB Energy on the PORTS campus in Ohio with an OpenAI affiliate as tenant; NVIDIA gives residual value guarantees on leases for about 4.25 GW, capped at $105bn cumulative, with an option to back another 3.8 GW; OpenAI agrees to reimburse in full; obligations start from 2028",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000069/nvda-20260817.htm"
+    },
+    {
+      "date": "2026-06-18",
+      "form": "8-K",
+      "desc": "Item 8.01：完成 250 亿美元七档高级票据发行（2028–2056 年到期，票息 4.25%–5.625%），公司史上首次大规模举债",
+      "desc_en": "Item 8.01: completed a $25bn seven-tranche senior notes offering (maturities 2028–2056, coupons 4.25%–5.625%), the company's first large bond issue",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000119312526275783/d48176d8k.htm"
+    },
+    {
+      "date": "2026-05-12",
+      "form": "DEF 14A",
+      "desc": "2026 年股东会代理书：持股表（黄仁勋 3.58%、Vanguard 7.31%）；黄仁勋 FY2026 总薪酬 3,634 万美元",
+      "desc_en": "2026 proxy statement: ownership table (Huang 3.58%, Vanguard 7.31%); Huang's FY2026 total pay $36.3m",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm"
+    },
+    {
+      "date": "2026-02-25",
+      "form": "10-K",
+      "desc": "FY2026（至 2026-01-25）年报：收入 2,159 亿、净利 1,201 亿；2026-02-20 股本 243 亿",
+      "desc_en": "FY2026 annual report (year ended 2026-01-25): revenue $215.9bn, net income $120.1bn; 24.3bn shares outstanding at 2026-02-20",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-11-11",
+      "what": "黄仁勋辞去 CEO，Kress 任临时 CEO",
+      "what_en": "Huang resigns as CEO; Kress interim CEO",
+      "status": "已发生",
+      "why": "11-08 媒体报道后董事会启动独立调查；11-12 8-K 未写原因，12-09 8-K 写明是违反行为准则与利益冲突政策",
+      "why_en": "The board opened an independent investigation on 11-08 after media reports; the 11-12 8-K gave no reason, the 12-09 8-K cites Code of Conduct and Conflict of Interest Policy violations"
+    },
+    {
+      "date": "2026-11-22",
+      "what": "董事会一致表决恢复黄仁勋 CEO 职务",
+      "what_en": "Board unanimously reinstates Huang as CEO",
+      "status": "已发生",
+      "why": "调查继续进行；新设国家安全与出口管制委员会和首席合规官；年薪 $1、放弃 1.89 亿未归属股权",
+      "why_en": "Investigation continues; new National Security and Export Control Committee and a Chief Compliance Officer role; salary $1, $189m of unvested equity forfeited"
+    },
+    {
+      "date": "2026-12-09",
+      "what": "Q3 10-Q 延迟 5 天提交，披露两项内控重大缺陷",
+      "what_en": "Q3 10-Q filed five days late with two material weaknesses",
+      "status": "已发生",
+      "why": "NT 10-Q 称正在重新评估对台湾受控产品出货与国会听证后的披露；财务数据本身未重述",
+      "why_en": "The NT 10-Q says controlled-product shipments to Taiwan and post-hearing disclosures are under review; the financial statements themselves were not restated"
+    },
+    {
+      "date": "2027-01-05",
+      "what": "CES 2027：黄仁勋据报将登台（未经公司确认）",
+      "what_en": "CES 2027: Huang reported to appear (not confirmed by the company)",
+      "status": "预计",
+      "why": "多家媒体报道 1 月 5 日中午主题演讲；英伟达官方 CES 页面只列展位与技术分会，未列主题演讲",
+      "why_en": "Several outlets report a noon keynote on Jan 5; NVIDIA's official CES page lists only a booth and technical sessions, no keynote"
+    },
+    {
+      "date": "2027-02-24",
+      "what": "Q4 FY2027 业绩与 FY2026 年报（预计）",
+      "what_en": "Q4 FY2027 results and FY2027 annual report (est.)",
+      "status": "预计",
+      "why": "去年同季 2026-02-25 发布。指引 1,300 亿 ±3%，14 周季度，毛利率 71%–72%，不含中国数据中心计算收入。年报还要回答内控缺陷是否已整改、调查结论",
+      "why_en": "Same quarter last year came 2026-02-25. Guidance $130.0bn ±3% for a 14-week quarter, gross margin 71%–72%, no China data-center compute revenue assumed. The 10-K also has to address remediation of the material weaknesses and the investigation's outcome"
+    },
+    {
+      "date": "2027-03-15",
+      "what": "GTC 2027 主题演讲（圣何塞，3 月 15–18 日）",
+      "what_en": "GTC 2027 keynote (San Jose, March 15–18)",
+      "status": "已公告",
+      "why": "官方页面已定档，黄仁勋主讲；3 月也是 FY2028 高管年度股权授予时点，黄仁勋本人不获新授予",
+      "why_en": "Dates set on the official page, Huang to keynote; March is also when FY2028 executive equity grants are made, with none for Huang"
+    },
+    {
+      "date": "2027-06-30",
+      "what": "Hugging Face 收购交割（预计 2027 上半年）",
+      "what_en": "Hugging Face acquisition closes (est. first half 2027)",
+      "status": "预计",
+      "why": "待监管批准；约 119 亿美元对价 + 最高 10 亿美元留任股权",
+      "why_en": "Subject to regulatory approvals; about $11.9bn consideration plus up to $1bn of retention equity"
+    }
+  ],
+  "financials": {
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R3.htm",
+    "note": "财年 1 月底结束：FY2026 = 2025-01-27 至 2026-01-25。季度按财年季度标注。",
+    "note_en": "Fiscal year ends in late January: FY2026 ran 2025-01-27 to 2026-01-25. Quarters are labelled by fiscal quarter.",
+    "revenue": [
+      {
+        "period": "FY2024",
+        "usd": 60922000000
+      },
+      {
+        "period": "FY2025",
+        "usd": 130497000000
+      },
+      {
+        "period": "FY2026",
+        "usd": 215938000000
+      },
+      {
+        "period": "FY26 Q3",
+        "usd": 57006000000
+      },
+      {
+        "period": "FY26 Q4",
+        "usd": 68127000000
+      },
+      {
+        "period": "FY27 Q1",
+        "usd": 81615000000
+      },
+      {
+        "period": "FY27 Q2",
+        "usd": 96221000000
+      },
+      {
+        "period": "FY27 Q3",
+        "usd": 115844000000
+      }
+    ],
+    "net_income": [
+      {
+        "period": "FY2024",
+        "usd": 29760000000
+      },
+      {
+        "period": "FY2025",
+        "usd": 72880000000
+      },
+      {
+        "period": "FY2026",
+        "usd": 120067000000
+      },
+      {
+        "period": "FY26 Q3",
+        "usd": 31910000000
+      },
+      {
+        "period": "FY26 Q4",
+        "usd": 42960000000
+      },
+      {
+        "period": "FY27 Q1",
+        "usd": 58321000000
+      },
+      {
+        "period": "FY27 Q2",
+        "usd": 59688000000
+      },
+      {
+        "period": "FY27 Q3",
+        "usd": 65287000000
+      }
+    ],
+    "cash": [
+      {
+        "period": "2026-01-25",
+        "usd": 62556000000
+      },
+      {
+        "period": "2026-10-25",
+        "usd": 97731000000
+      }
+    ],
+    "debt_note": "现金口径为现金 + 有价债券 + 有价股票（其中股票 442 亿，Q1 曾录得 159 亿股票公允价值收益）；CFO 口径不含股票为 535 亿。票据本金 325 亿美元，2026 年 6 月新发 250 亿；250 亿商业票据额度未使用。",
+    "debt_note_en": "Cash here is cash plus marketable debt and equity securities (equity $44.2bn; Q1 booked a $15.9bn fair-value gain on it); the CFO's narrower figure excluding equities is $53.5bn. Notes principal $32.5bn, of which $25bn was issued in June 2026; a $25bn commercial paper programme is unused.",
+    "revenue_mix_2026q3": {
+      "数据中心 · 超大规模云": 60100000000,
+      "数据中心 · AI 云、工业与企业": 47500000000,
+      "边缘计算（游戏、工作站、汽车）": 8200000000
+    },
+    "revenue_mix_2026q3_en": {
+      "Data Center · hyperscale": 60100000000,
+      "Data Center · AI clouds, industrial and enterprise": 47500000000,
+      "Edge computing (gaming, workstations, automotive)": 8200000000
+    }
+  },
+  "competitors_watch": [
+    "AMD（MI 系列）",
+    "Broadcom（定制 ASIC）",
+    "谷歌 TPU",
+    "亚马逊 Trainium",
+    "客户集中：Q3 按客户总部地区，美国 729 亿、台湾 303 亿、中国含香港 111 亿"
+  ],
+  "competitors_watch_en": [
+    "AMD (MI series)",
+    "Broadcom (custom ASICs)",
+    "Google TPU",
+    "Amazon Trainium",
+    "Customer concentration: Q3 revenue by customer HQ was US $72.9bn, Taiwan $30.3bn, China incl. Hong Kong $11.1bn"
+  ]
+}

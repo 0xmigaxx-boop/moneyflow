@@ -4,14 +4,14 @@ export const NAV = {
   weekly: { en: 'Weekly', zh: '周报' }, stocks: { en: 'Stocks', zh: '个股档案' },
 };
 export const CHROME_CSS = `
-.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}
-aside.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 18px 24px 22px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:20px;background:var(--bg)}
-.brand{font-weight:800;letter-spacing:.01em;font-size:17px;line-height:1.25;text-decoration:none;color:var(--ink);display:block}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:3px;letter-spacing:.02em}
-.tabs{display:flex;flex-direction:column;gap:4px}.tab{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink2);text-decoration:none;border:1px solid transparent}.tab:hover{color:var(--ink);background:var(--surface)}.tab.active{background:var(--surface);border-color:var(--border);color:var(--ink)}
-.tab .ico{width:18px;height:18px;border-radius:5px;background:var(--ink);opacity:.9;flex:none}.tab.stocks .ico{background:var(--s1)}
-.secs{display:flex;flex-direction:column;gap:1px;margin:-8px 0 0 18px;padding-left:10px;border-left:1px solid var(--border)}
-.secs a{font-size:13px;color:var(--muted);padding:6px 10px;text-decoration:none;border-radius:8px;display:flex;gap:8px;align-items:baseline}.secs a .no{font-size:10.5px;letter-spacing:.1em;font-weight:600;opacity:.7;min-width:18px}.secs a:hover{color:var(--ink)}.secs a.on{color:var(--ink);font-weight:700;background:var(--surface)}
-.side-foot{margin-top:auto;font-size:11.5px;color:var(--muted);line-height:1.5}
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:184px minmax(0,1fr);align-items:start}
+aside.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 12px 20px 16px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+.brand{font-weight:800;letter-spacing:.01em;font-size:14.5px;line-height:1.25;text-decoration:none;color:var(--ink);display:block}.brand small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.02em}
+.tabs{display:flex;flex-direction:column;gap:4px}.tab{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid transparent}.tab:hover{color:var(--ink);background:var(--surface)}.tab.active{background:var(--surface);border-color:var(--border);color:var(--ink)}
+.tab .ico{width:12px;height:12px;border-radius:4px;background:var(--ink);opacity:.9;flex:none}.tab.stocks .ico{background:var(--s1)}
+.secs{display:flex;flex-direction:column;gap:0;margin:-6px 0 0 14px;padding-left:8px;border-left:1px solid var(--border)}
+.secs a{font-size:12.5px;color:var(--muted);padding:4px 8px;text-decoration:none;border-radius:8px;display:flex;gap:8px;align-items:baseline}.secs a .no{font-size:10px;letter-spacing:.08em;font-weight:600;opacity:.6;min-width:16px}.secs a:hover{color:var(--ink)}.secs a.on{color:var(--ink);font-weight:600;background:var(--surface)}
+.side-foot{margin-top:auto;font-size:11px;color:var(--muted);line-height:1.5}
 .topbar{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 28px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
 .crumb{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink)}
 .lang{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;padding:2px;background:var(--surface);flex:none}

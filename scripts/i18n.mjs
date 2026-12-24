@@ -120,6 +120,8 @@ export const EN = {
   '最新收盘': 'Last close', '日': 'day', '较发行价': 'vs IPO price', '发行价': 'IPO price', '市值 / 完全稀释': 'Market cap / fully diluted', '完全稀释': 'fully diluted', '股本': 'shares out', '股': 'shares',
   '未来 90 天最多可解锁': 'Max unlockable, next 90 days', '占总股本': 'of shares out', '约': '≈', '个日均成交量': 'days of avg volume',
   '股价与事件 · 近两年': 'Price and events · two years', 'daily close · 标记可悬停': 'daily close · hover the markers',
+  '股价与事件 · 近两年 · 周 K': 'Price and events · 2 years · weekly candles', '悬停看开高低收 · 圆点 = 事件': 'hover for OHLC · dots = events', '近 3 个月 · 日 K': 'Last 3 months · daily candles', '，仅作展示；事件标记来自下方 SEC 文件。': ', for display only; event markers come from the SEC filings below.',
+  '开': 'O', '高': 'H', '低': 'L', '收': 'C', '成交量': 'Volume', '绿 = 收高于开，红 = 收低于开；底部柱 = 成交量': 'green = closed above open, red = closed below; bottom bars = volume',
   '价格来自': 'Price from', '（待配置 Alpha Vantage key）': '(Alpha Vantage key not set)', '，日线收盘，仅作展示；事件标记来自下方 SEC 文件。': ', daily closes, for display only; event markers come from the SEC filings below.',
   '价格数据待配置：在仓库 Secrets 里加 ALPHAVANTAGE_API_KEY 后自动出图。': 'Price chart pending: add ALPHAVANTAGE_API_KEY to the repository secrets and it draws itself.',
   '内部人卖出': 'insider sale', '内部人买入': 'insider buy', '解禁节点': 'lock-up release', 'IPO 首日': 'IPO day', '灰柱 = 成交量': 'grey bars = volume', '买入': 'buy',

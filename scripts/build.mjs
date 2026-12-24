@@ -190,7 +190,7 @@ const STOCKS_CARD=(()=>{ const dir=path.join(ROOT,'股票'); if(!fs.existsSync(d
   return `<section class="card"><h3>${bi('个股档案','解禁、内部人交易、催化剂 · 一手来源')}</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${items}</div></section>`; })();
 const langHref = L==='en' ? `${rel}../${selfPath}` : `${rel}en/${selfPath}`;
 const langScript = mkLangScript(langHref);
-const SECTIONS=[{id:'liq',no:'01',label:t('流动性')},{id:'btc',no:'02',label:t('比特币')},{id:'gold',no:'03',label:t('黄金')},{id:'us',no:'04',label:t('美股')},{id:'alt',no:'05',label:t('预测市场')},{id:'web3',no:'06',label:t('链上')},{id:'call',no:'07',label:t('结论')}];
+const SECTIONS=[{id:'liq',no:'01',label:t('流动性')},{id:'us',no:'02',label:t('美股')},{id:'btc',no:'03',label:t('比特币')},{id:'gold',no:'04',label:t('黄金')},{id:'alt',no:'05',label:t('预测市场')},{id:'web3',no:'06',label:t('链上')},{id:'call',no:'07',label:t('结论')}];
 const CH=chromeHtml({L, sections:SECTIONS, tabs:{weeklyHref:`${rel}index.html`, stocksHref:`${rel}stocks/index.html`, active:'weekly'}, crumb:`<b>${t('周报')}</b> · ${esc(title)}`, lang:{L, otherHref:langHref}});
 const html = `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${t('资金流周报')} · ${esc(title)}</title><meta name="description" content="${esc(concl||t('每周一页：美元流动性、比特币资金、黄金、预测市场与链上数据，加一个可被证伪的判断。'))}">${langScript}
@@ -248,7 +248,16 @@ ${conclHtml}${authoredNote}${lightsHtml}${calHtml}${analogHtml}${cycleHtml}${STO
 <section class="card"><h3>${bi('美元指数（美联储广义） · 近 12 个月','daily')}</h3>${usdLine}${lineChart(since(g('usd'),365),{d:1,W:480})}<p class="note">${t('美联储 H.10 贸易加权指数，公共领域；走势与 ICE 美元指数一致但权重更全。')}</p></section>
 </div>
 
-<h2 id="btc"><span class="no">02</span>${t('比特币资金')}${chip('modern')}${sub('Bitcoin flows')}</h2>
+<h2 id="us"><span class="no">02</span>${t('美股')}${chip('modern')}${sub('US equities')}</h2>
+<section class="card">${eqTable}</section>
+${EQ? `<div class="grid2">
+<section class="card"><h3>${bi('标普 500 · 近 12 个月','daily close')}</h3>${lineChart(since(g('spx'),365),{d:0,W:480})}</section>
+<section class="card"><h3>${bi('纳斯达克 100 · 近 12 个月','daily close')}</h3>${lineChart(since(g('ndx'),365),{d:0,W:480})}</section>
+<section class="card"><h3>${bi('VIX 波动率 · 近 12 个月','daily close')}</h3>${vixLine}${lineChart(since(g('vix'),365),{d:1,W:480})}<p class="note">${t('标普 500 期权价格里含的未来 30 天预期波动。急跌时飙升，是美股的"保险价格"。')}</p></section>
+<section class="card"><h3>${bi('比特币与纳指 100 的 90 日相关 · 近 3 年','rolling correlation of daily returns')}</h3>${corrLine}${lineChart(since(EQ.corr,1100),{d:2,W:480})}<p class="note">${t('接近 1 = 比特币跟着科技股走，宏观流动性主导；接近 0 = 走自己的行情。这个数长期在 0 和 0.7 之间来回。')}</p></section>
+</div>`:''}
+
+<h2 id="btc"><span class="no">03</span>${t('比特币资金')}${chip('modern')}${sub('Bitcoin flows')}</h2>
 <section class="card"><h3>${bi('美国现货 ETF 日净流入','daily, '+uEtf)}</h3>${etfTable}${barChart(scEtf(since(etf,70)),{d:L==='en'?0:2})}</section>
 ${optHtmlFn()}
 <div class="grid2">
@@ -258,22 +267,13 @@ ${optHtmlFn()}
 <section class="card"><h3>${bi('加密恐惧与贪婪指数 · 近 12 个月','0 = 极度恐惧')}</h3>${fgLine}${lineChart(since(g('fng'),365),{d:0,W:480})}<p class="note">${t('综合波动、成交、社交热度、主导率的情绪合成指标。极端值比中间值有用。')}</p></section>
 </div>
 
-<h2 id="gold"><span class="no">03</span>${t('黄金')}${chip('trad')}${sub('Gold')}</h2>
+<h2 id="gold"><span class="no">04</span>${t('黄金')}${chip('trad')}${sub('Gold')}</h2>
 <div class="grid2">
 <section class="card"><h3>${bi('SPDR GLD 黄金持仓 · 近 12 个月','daily, '+t('吨'))}</h3>${gLine}${lineChart(since(gd,365),{d:0,W:480,unit:t('吨')})}<p class="note">${t('GLD 是全球最大的黄金 ETF，持仓变化是最快能看到的黄金 ETF 资金信号。')}</p></section>
 <section class="card"><h3>${bi('金价（由 GLD 净值推算） · 近 12 个月','USD/oz')}</h3>${gpLine}${lineChart(since(g('gold_px'),365),{d:0,W:480,unit:t('美元')})}<p class="note">${t('LBMA 金价需 ICE 授权，这里用 GLD 每股净值 ÷ 每股含金量反推，误差在千分之一以内。')}</p></section>
 <section class="card"><h3>${bi('COMEX 黄金期货 非商业净头寸 · 近 3 年','weekly, contracts')}</h3>${cgLine}${lineChart(since(g('cot_gold'),1100),{d:0,W:480,unit:t('张')})}<p class="note">${t('投机盘净多单。每张 100 盎司。净多创新高时上涨拥挤，回落时往往是机构在减仓。')}</p></section>
 ${S.cn_gold?.data?.length? `<section class="card"><h3>${bi('中国官方黄金储备','monthly, '+t('吨'))}</h3>${cnLine}${lineChart(g('cn_gold'),{d:0,W:480,unit:t('吨')})}<p class="note">${t('外管局月度公布，手工录入。')}</p></section>` : `<section class="card"><h3>${bi('全球黄金 ETF 与央行购金','monthly')}</h3>${S.gold_wgc?.data?.length? lineChart(S.gold_wgc.data,{d:0,W:480}) : `<div class="empty">${t('央行购金与全球 ETF 为月度数据，滞后约两个月，放在长期数据库，不每周更新。')}</div>`}</section>`}
 </div>
-
-<h2 id="us"><span class="no">04</span>${t('美股')}${chip('modern')}${sub('US equities')}</h2>
-<section class="card">${eqTable}</section>
-${EQ? `<div class="grid2">
-<section class="card"><h3>${bi('标普 500 · 近 12 个月','daily close')}</h3>${lineChart(since(g('spx'),365),{d:0,W:480})}</section>
-<section class="card"><h3>${bi('纳斯达克 100 · 近 12 个月','daily close')}</h3>${lineChart(since(g('ndx'),365),{d:0,W:480})}</section>
-<section class="card"><h3>${bi('VIX 波动率 · 近 12 个月','daily close')}</h3>${vixLine}${lineChart(since(g('vix'),365),{d:1,W:480})}<p class="note">${t('标普 500 期权价格里含的未来 30 天预期波动。急跌时飙升，是美股的"保险价格"。')}</p></section>
-<section class="card"><h3>${bi('比特币与纳指 100 的 90 日相关 · 近 3 年','rolling correlation of daily returns')}</h3>${corrLine}${lineChart(since(EQ.corr,1100),{d:2,W:480})}<p class="note">${t('接近 1 = 比特币跟着科技股走，宏观流动性主导；接近 0 = 走自己的行情。这个数长期在 0 和 0.7 之间来回。')}</p></section>
-</div>`:''}
 
 <h2 id="alt"><span class="no">05</span>${t('预测市场')}${chip('alt')}${sub('What the betting markets price')}</h2>
 ${pmHtml}
