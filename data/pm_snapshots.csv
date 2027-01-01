@@ -182,8 +182,8 @@ date,key,prob
 2027-01-01,poly_btc_up_52500,0.655
 2027-01-01,poly_btc_up_50000,0.895
 2027-01-01,poly_btc_dn_47500,0.825
-2027-01-01,poly_btc_dn_45000,0.595
-2027-01-01,poly_btc_dn_42500,0.365
+2027-01-01,poly_btc_dn_45000,0.585
+2027-01-01,poly_btc_dn_42500,0.375
 2027-01-01,poly_us-recession-by-end-of-202,0.0045
 2027-01-01,poly_us-recession-by-end-of-202,0.265
 2027-01-01,kalshi_fed_降 50bp 以上,0.01
